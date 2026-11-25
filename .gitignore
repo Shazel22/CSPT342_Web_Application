@@ -1,0 +1,12 @@
+node_modules/
+
+# Environment / secrets
+.env
+
+# Logs and OS files
+npm-debug.log*
+*.log
+.DS_Store
+
+# SQLite temporary files
+*.db-journal

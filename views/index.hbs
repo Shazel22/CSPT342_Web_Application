@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Family Grocery List</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+        <!-- Custom styles live in assets/css/styles.css (served by express.static) -->
+        <link rel="stylesheet" href="/css/styles.css">
+    </head>
+    <body>
+        <main class="container my-4">
+            <h1>Family Grocery List</h1>
+
+            {{#if errors.length}}
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    {{#each errors}}
+                    <li>{{this}}</li>
+                    {{/each}}
+                </ul>
+            </div>
+            {{/if}}
+
+            <!-- Form to accept grocery data -->
+            <h2>Enter Grocery Item:</h2>
+            <form action="/create_item" method="POST">
+                <div class="form-group">
+                    <label for="item_name">Grocery item</label>
+                    <input type="text" id="item_name" name="item_name" class="form-control"
+                           placeholder="Enter grocery item (ex. Cereal)" maxlength="100"
+                           value="{{form.item_name}}" required>
+                </div>
+                <div class="form-group">
+                    <label for="item_count">Quantity</label>
+                    <input type="number" id="item_count" name="item_count" class="form-control"
+                           placeholder="Enter quantity (ex. 2)" min="1" step="1"
+                           value="{{form.item_count}}" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <input type="text" id="description" name="description" class="form-control"
+                           placeholder="Enter description (ex. Deli Item)" maxlength="100"
+                           value="{{form.description}}">
+                </div>
+                <button type="submit" class="btn btn-primary">Add Item</button>
+            </form>
+
+            <!-- Display Grocery Items -->
+            <h2 class="mt-4">Grocery List:</h2>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th scope="col">Grocery Item</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Modify</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each rows}}
+                        <tr>
+                            <td>{{this.item_name}}</td>
+                            <td>{{this.item_count}}</td>
+                            <td>{{this.description}}</td>
+                            <td class="actions">
+                                <!-- TODO (Done) (Lab 3 - Step 2): add your Update form/button here -->
+                               <!-- Step 5: Changed update form to edit item link -->
+                                <a href="/edit_item/{{this.itemID}}" class="btn btn-secondary btn-sm">Update</a>
+                                <form action="/delete_item" method="POST">
+                                    <button name="deleterecord" type="submit" class="btn btn-danger btn-sm"
+                                            value="{{this.itemID}}">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {{else}}
+                        <tr>
+                            <td colspan="4" class="text-muted">Your grocery list is empty. Add an item above.</td>
+                        </tr>
+                    {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </body>
+</html>
