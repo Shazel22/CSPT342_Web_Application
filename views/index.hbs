@@ -3,15 +3,22 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <!-- TODO (A2 - Rename): Change the page title to your app, e.g. "Think First - My Goals" -->
         <title>Family Grocery List</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
         <!-- Custom styles live in assets/css/styles.css (served by express.static) -->
+        <!-- TODO (A2 - Fix): This link only works after styles.css is moved into assets/css/ -->
         <link rel="stylesheet" href="/css/styles.css">
     </head>
     <body>
+        <!-- TODO (A2 - New, Optional): Add a <header> with a <nav> here (above <main>) linking to
+             your pages (Home, Survey, Reading Game, Word Lookup, Dashboard). Copy the same nav
+             into every view so navigation is consistent. -->
         <main class="container my-4">
+            <!-- TODO (A2 - Rename): Change the heading to your app/page name, e.g. "Think First" or "My Learning Goals" -->
             <h1>Family Grocery List</h1>
 
+            <!-- (Generic error list: no grocery wording, keep as-is.) -->
             {{#if errors.length}}
             <div class="alert alert-danger" role="alert">
                 <ul class="mb-0">
@@ -22,6 +29,15 @@
             </div>
             {{/if}}
 
+            <!-- TODO (A2 - Rename): CREATE form. Update all of the following to match your renamed route and columns:
+                 - comment and <h2> text ("Enter Grocery Item:" -> e.g. "Add a Learning Goal:")
+                 - action="/create_item"  -> your renamed POST route in app.js (e.g. /create_goal)
+                 - for="", id="", name="" on each label/input -> your new column names
+                   (name="" must match what the validator reads from req.body)
+                 - {{form.item_name}} / {{form.item_count}} / {{form.description}} -> {{form.<new name>}}
+                 - label text, placeholder examples ("ex. Cereal", "ex. 2", "ex. Deli Item"), and
+                   the "Add Item" button text
+                 - If you removed the number column, delete that whole form-group div -->
             <!-- Form to accept grocery data -->
             <h2>Enter Grocery Item:</h2>
             <form action="/create_item" method="POST">
@@ -46,6 +62,14 @@
                 <button type="submit" class="btn btn-primary">Add Item</button>
             </form>
 
+            <!-- TODO (A2 - Rename): RETRIEVE table. Update all of the following:
+                 - comment and <h2> text ("Grocery List:" -> e.g. "My Goals:")
+                 - <th> column headings ("Grocery Item", "Quantity", "Description")
+                 - {{#each rows}} -> the variable name you pass from renderIndex in app.js
+                 - {{this.item_name}} / {{this.item_count}} / {{this.description}} / {{this.itemID}}
+                   -> your new column names
+                 - colspan="4" must equal the number of <th> columns if you add/remove one
+                 - the empty-list message ("Your grocery list is empty...") -->
             <!-- Display Grocery Items -->
             <h2 class="mt-4">Grocery List:</h2>
             <div class="table-responsive">
@@ -65,6 +89,9 @@
                             <td>{{this.item_count}}</td>
                             <td>{{this.description}}</td>
                             <td class="actions">
+                                <!-- TODO (A2 - Rename): Update href="/edit_item/..." to your renamed edit route,
+                                     action="/delete_item" to your renamed delete route, and name="deleterecord"
+                                     to match req.body.<name> in the delete route. Replace the Lab 3 comments below. -->
                                 <!-- TODO (Done) (Lab 3 - Step 2): add your Update form/button here -->
                                <!-- Step 5: Changed update form to edit item link -->
                                 <a href="/edit_item/{{this.itemID}}" class="btn btn-secondary btn-sm">Update</a>
@@ -82,6 +109,18 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- TODO (A2 - New, Deliverable 3 - External API on the interface): Word lookup section.
+                 Place it here (inside <main>, after the table) or on its own page (views/define.hbs).
+                 Structure:
+                   <section> with an <h2> heading (e.g. "Look Up a Word")
+                     <form> using method="GET" pointing at your define route in app.js
+                       one .form-group div: <label for="word"> + <input id="word" name="word" class="form-control" required>
+                       a submit button (class="btn btn-primary")
+                     an area to show results: {{#if}} definitions exist, {{#each}} over them in a list,
+                     {{else}} a "no results" message
+                 If you use the JSON route (/api/define/:word) instead of a page render, you will need a
+                 small client-side script in assets/js/ that calls fetch() and writes the result into the page. -->
         </main>
     </body>
 </html>
