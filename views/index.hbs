@@ -34,7 +34,7 @@
                  - action="/create_item"  -> your renamed POST route in app.js (e.g. /create_goal)
                  - for="", id="", name="" on each label/input -> your new column names
                    (name="" must match what the validator reads from req.body)
-                 - {{form.item_name}} / {{form.item_count}} / {{form.description}} -> {{form.<new name>}}
+                 - form.item_name / form.item_count / form.description -> form.<new name>
                  - label text, placeholder examples ("ex. Cereal", "ex. 2", "ex. Deli Item"), and
                    the "Add Item" button text
                  - If you removed the number column, delete that whole form-group div -->
@@ -65,8 +65,8 @@
             <!-- TODO (A2 - Rename): RETRIEVE table. Update all of the following:
                  - comment and <h2> text ("Grocery List:" -> e.g. "My Goals:")
                  - <th> column headings ("Grocery Item", "Quantity", "Description")
-                 - {{#each rows}} -> the variable name you pass from renderIndex in app.js
-                 - {{this.item_name}} / {{this.item_count}} / {{this.description}} / {{this.itemID}}
+                 - #each rows -> the variable name you pass from renderIndex in app.js
+                 - this.item_name / this.item_count / this.description / this.itemID
                    -> your new column names
                  - colspan="4" must equal the number of <th> columns if you add/remove one
                  - the empty-list message ("Your grocery list is empty...") -->
@@ -117,8 +117,8 @@
                      <form> using method="GET" pointing at your define route in app.js
                        one .form-group div: <label for="word"> + <input id="word" name="word" class="form-control" required>
                        a submit button (class="btn btn-primary")
-                     an area to show results: {{#if}} definitions exist, {{#each}} over them in a list,
-                     {{else}} a "no results" message
+                     an area to show results: #if definitions exist, #each over them in a list,
+                     else a "no results" message
                  If you use the JSON route (/api/define/:word) instead of a page render, you will need a
                  small client-side script in assets/js/ that calls fetch() and writes the result into the page. -->
         </main>

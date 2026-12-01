@@ -14,14 +14,14 @@ const sqlite3 = require('sqlite3').verbose(); // npm install sqlite3
  *   all: select multiple rows
  */
 
-// TODO (A2 - Rename, Deliverable 4 - SQLite file): Change 'grocerydb.db' to your
+// TODONE (A2 - Rename, Deliverable 4 - SQLite file): Change 'grocerydb.db' to your
 // app's database name (e.g. 'thinkfirst.db'). After you rename it, run the app
 // once so the new .db file is created, then commit that .db file. The rubric
 // requires the SQLite file to be in the project folder. You can then delete
 // grocerydb.db from the project.
 // Resolve the path relative to this file so the app works no matter which
 // directory `npm start` is run from.
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'grocerydb.db');
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'thinkfirstdb.db');
 
 // OPEN_CREATE lets a fresh clone (or a deleted .db file) start without errors.
 const db = new sqlite3.Database(

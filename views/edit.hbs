@@ -18,8 +18,8 @@
      - comment and <h2> text ("Update Grocery Item:" -> e.g. "Edit Learning Goal:")
      - action="/update_item" -> your renamed POST update route in app.js (e.g. /update_goal)
      - for="", id="", name="" on each label/input -> your new column names
-     - {{item.item_name}} / {{item.item_count}} / {{item.description}} / {{item.itemID}}
-       -> {{<variable passed from the edit route>.<new column name>}}
+     - item.item_name / item.item_count / item.description / item.itemID
+       -> <variable passed from the edit route>.<new column name>
      - label text and placeholder examples ("ex. Cereal", "ex. 2", "ex. Deli Item")
      - name="updaterecord" on the Save button must match req.body.<name> in the update route
      - If you removed the number column, delete that whole form-group div
