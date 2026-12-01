@@ -36,7 +36,7 @@ const db = new sqlite3.Database(
   }
 );
 
-// TODO (A2 - Rename): Replace the grocery_item table with your app's main table,
+// TODONE (A2 - Rename): Replace the grocery_item table with your app's main table,
 // for example a `goals` table for the Goals Survey / Dashboard pages:
 //   grocery_item -> goals
 //   itemID       -> goalID      (keep INTEGER PRIMARY KEY AUTOINCREMENT)
@@ -52,10 +52,10 @@ const db = new sqlite3.Database(
 // Make sure the table exists. IF NOT EXISTS keeps any data already present.
 // Step 6: new column added to the database
 db.serialize(() => {
-  db.run(`CREATE TABLE IF NOT EXISTS grocery_item (
-    itemID     INTEGER PRIMARY KEY AUTOINCREMENT,
-    item_name  TEXT    NOT NULL,
-    item_count INTEGER,
+  db.run(`CREATE TABLE IF NOT EXISTS learning_goals (
+    goalID     INTEGER PRIMARY KEY AUTOINCREMENT,
+    goal_name  TEXT    NOT NULL,
+    goal_priority INTEGER,
     description TEXT  
   )`);
 });
@@ -92,39 +92,37 @@ const get = (sql, params = []) =>
 // You need at least 4 queries covering Create, Retrieve, Update and Delete.
 // The 5 below already cover all four; they only need renaming.
 
-// TODO (A2 - Rename, RETRIEVE): Rename getAllItems (e.g. getAllGoals), the
+// TODONE (A2 - Rename, RETRIEVE): Rename getAllItems (e.g. getAllGoals), the
 // comment, the column names, and the table name in the SQL.
-// Display all grocery list items
-const getAllItems = () =>
-  all('SELECT itemID, item_name, item_count, description FROM grocery_item ORDER BY itemID');
+// [RETRIEVE] Display all learning goals
+const getAllGoals = () =>
+  all('SELECT goalID, goal_name, goal_priority, description FROM learning_goals ORDER BY goalID');
 
-// TODO (A2 - Rename, RETRIEVE): Rename getItemById (e.g. getGoalById), its
-// parameter itemID, the comment, the columns, and the table name.
-// Get a single grocery list item by its ID (useful for an "edit" page)
-const getItemById = (itemID) =>
-  get('SELECT itemID, item_name, item_count, description FROM grocery_item WHERE itemID = ?', [itemID]);
+// TODONE (A2 - Rename, RETRIEVE): Rename getItemById (e.g. getGoalById), its
+// parameter goalID, the comment, the columns, and the table name.
+// [RETRIEVE] Get a single learning goal by its ID (useful for an "edit" page)
+const getGoalById = (goalID) =>
+  get('SELECT goalID, goal_name, goal_priority, description FROM learning_goals WHERE goalID = ?', [goalID]);
 
-// TODO (A2 - Rename, CREATE): Rename createItem (e.g. createGoal), its
+// TODONE (A2 - Rename, CREATE): Rename createItem (e.g. createGoal), its
 // parameters, the comment, the columns, and the table name.
-// Create a grocery list item
-const createItem = (item_name, item_count, description) =>
-  run('INSERT INTO grocery_item (item_name, item_count, description) VALUES (?, ?, ?)', [item_name, item_count, description]);
+// [CREATE] Create a learning goal
+const createGoal = (goal_name, goal_priority, description) =>
+  run('INSERT INTO learning_goals (goal_name, goal_priority, description) VALUES (?, ?, ?)', [goal_name, goal_priority, description]);
 
-// TODO (A2 - Rename, DELETE): Rename deleteItem (e.g. deleteGoal), itemID,
+// TODONE (A2 - Rename, DELETE): Rename deleteItem (e.g. deleteGoal), itemID,
 // the comment, and the table/column names in the SQL.
-// Delete a grocery list item
-const deleteItem = (itemID) =>
-  run('DELETE FROM grocery_item WHERE itemID = ?', [itemID]);
+// [DELETE] Delete a learning goal
+const deleteGoal = (goalID) =>
+  run('DELETE FROM learning_goals WHERE goalID = ?', [goalID]);
 
-// TODO (A2 - Rename, UPDATE): Rename updateItem (e.g. updateGoal), its
+// TODONE (A2 - Rename, UPDATE): Rename updateItem (e.g. updateGoal), its
 // parameters, the table/column names, and replace the Lab 3 TODO lines below
 // with an Assignment 2 description. Keep the parameter order in the array
 // matching the order of the ? placeholders (ID goes last for WHERE).
-// TODO (Done) (Lab 3 - Step 3): add an `updateItem(itemID, item_name, item_count)`
-// function here and add it to module.exports below.
-// Step 6: updated all functions with description 
-const updateItem = (itemID, item_name, item_count, description) =>
-  run('UPDATE grocery_item SET item_name = ?, item_count = ?, description = ? WHERE itemID = ?', [item_name, item_count, description, itemID]);
+// [UPDATE] Update a learning goal
+const updateGoal = (goalID, goal_name, goal_priority, description) =>
+  run('UPDATE learning_goals SET goal_name = ?, goal_priority = ?, description = ? WHERE goalID = ?', [goal_name, goal_priority, description, goalID]);
 
 // TODO (A2 - New, Optional): Queries for any extra tables you added above go
 // here, using the same format:
@@ -137,7 +135,7 @@ const updateItem = (itemID, item_name, item_count, description) =>
 const close = () =>
   new Promise((resolve, reject) => db.close((err) => (err ? reject(err) : resolve())));
 
-// TODO (A2 - Rename): Update every name in this export list to match your renamed
+// TODONE (A2 - Rename): Update every name in this export list to match your renamed
 // functions (and add any new ones). The names here must match the
 // dbOperations.<name> calls in app.js exactly.
-module.exports = { getAllItems, getItemById, createItem, deleteItem, updateItem, close };
+module.exports = { getAllGoals, getGoalById, createGoal, deleteGoal, updateGoal, close };
