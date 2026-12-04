@@ -1,8 +1,8 @@
 // Name: [SKYE HAZEL]
-// Course: CPST342 - Lab 3
-// TODO (A2 - Rename): Update the course line above to "CPST342 - Assignment 2"
+// Course: CPST342 - Assignment 2 - Think First App
+// TODONE (A2 - Rename): Update the course line above to "CPST342 - Assignment 2"
 // and add the application name (Think First).
-// TODO (A2 - Rename): package.json cannot hold comments, so remember to update
+// TODONE (A2 - Rename): package.json cannot hold comments, so remember to update
 // it by hand: "name" (grocery_app -> e.g. think_first) and "description"
 // (Express + SQLite grocery list app -> a Think First description).
 
@@ -23,7 +23,7 @@ const port = process.env.PORT || 3000; // allow the port to be configured
  * Serve static files (images, CSS, client-side JavaScript) from the
  * `assets` folder. Example: assets/css/styles.css -> /css/styles.css
  */
-// TODO (A2 - Fix, Deliverable 3 - Static files): The `assets` folder does not exist
+// TODONE (A2 - Fix, Deliverable 3 - Static files): The `assets` folder does not exist
 // yet. styles.css is currently in the project root, so /css/styles.css returns 404.
 // Create assets/css/ and move styles.css into it. Add an assets/images/ folder
 // for any images (logo, icons) your pages use.
@@ -39,13 +39,13 @@ app.set('view engine', 'hbs');
 app.use(express.json());
 
 // Parse application/x-www-form-urlencoded (HTML form submissions)
-// TODO (A2 - Check, Deliverable 3): The README asks for { extended: true }.
+// TODONE (A2 - Check, Deliverable 3): The README asks for { extended: true }.
 // This line uses { extended: false }. Match the README to be safe on grading.
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
 
 /* ------------------------- Helpers ------------------------- */
 
-// TODO (A2 - Rename): This validator is written for grocery items. Rename it to
+// TODONE (A2 - Rename): This validator is written for grocery items. Rename it to
 // match your main record (e.g. validateGoal) and replace the fields:
 //   item_name   -> your record's title field   (e.g. goal_name)
 //   item_count  -> your record's number field   (e.g. target_score, or remove)
@@ -54,18 +54,18 @@ app.use(express.urlencoded({ extended: false }));
 // "Grocery item" / "Quantity". Return an object named for your record, not `item`.
 // Validate grocery form input on the server. Never trust the browser alone:
 // HTML `required`/`min` attributes can be bypassed.
-function validateItem({ item_name, item_count, description }) {
-  const name = typeof item_name === 'string' ? item_name.trim() : '';
-  const count = Number(item_count);
-  const desc = typeof description === 'string' ? description.trim() : '';
+function validateGoal({ goal_name, goal_priority, goal_description }) {
+  const name = typeof goal_name === 'string' ? goal_name.trim() : '';
+  const priority = Number(goal_priority);
+  const desc = typeof goal_description === 'string' ? goal_description.trim() : '';
   const errors = [];
 
-  if (!name) errors.push('Grocery item name is required.');
-  if (name.length > 100) errors.push('Grocery item name must be 100 characters or fewer.');
-  if (!Number.isInteger(count) || count < 1) errors.push('Quantity must be a whole number of at least 1.');
+  if (!name) errors.push('Goal name is required.');
+  if (name.length > 100) errors.push('Goal name must be 100 characters or fewer.');
+  if (!Number.isInteger(priority) || priority < 1) errors.push('Priority must be a whole number of at least 1.');
   if (desc.length > 100) errors.push('Description must be 100 characters or fewer.');
 
-  return { errors, item: { item_name: name, item_count: count, description: desc } };
+  return { errors, goal: { goal_name: name, goal_priority: priority, goal_description: desc } };
 }
 
 // TODO (A2 - New, Helper): If you add other forms (goals survey, quiz answers,
@@ -83,13 +83,13 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-// TODO (A2 - Rename): Rename `rows` to something descriptive (e.g. `goals`) and,
+// TODONE (A2 - Rename): Rename `rows` to something descriptive (e.g. `goals`) and,
 // if your home page becomes a different view (e.g. dashboard.hbs), change
 // 'index' here. Update getAllItems to your renamed database function.
 // Render the home page with the current list (plus an optional error message).
 async function renderIndex(res, { status = 200, errors = [], form = {} } = {}) {
-  const rows = await dbOperations.getAllItems();
-  res.status(status).render('index', { rows, errors, form });
+  const goal_rows = await dbOperations.getAllGoals();
+  res.status(status).render('index', { rows: goal_rows, errors, form });
 }
 
 /* -------------------------- Routes -------------------------- */
@@ -111,9 +111,9 @@ async function renderIndex(res, { status = 200, errors = [], form = {} } = {}) {
 // Still MISSING: the external API route(s). See the placeholder after the edit route.
 // Keep a comment above every route that says what it does and which requirement it meets.
 
-// TODO (A2 - Rename): Change "grocery items" in the comment below to your
+// TODONE (A2 - Rename): Change "grocery items" in the comment below to your
 // records (e.g. "display all of the user's learning goals").
-// Route to home - display all grocery items
+// Route to home - display all goals
 app.get('/', async (req, res, next) => {
   try {
     await renderIndex(res);
@@ -122,19 +122,19 @@ app.get('/', async (req, res, next) => {
   }
 });
 
-// TODO (A2 - Rename): Rename the path '/create_item' (e.g. '/create_goal'), the
+// TODONE (A2 - Rename): Rename the path '/create_item' (e.g. '/create_goal'), the
 // comment below, validateItem, `item`, item.item_name / item.item_count /
 // item.description, and dbOperations.createItem to your new names.
 // The form's action="" in views/index.hbs must match the new path exactly.
-// Route to create a grocery list item
-app.post('/create_item', async (req, res, next) => {
+// Route to create a learning goal
+app.post('/create_goal', async (req, res, next) => {
   try {
-    const { errors, item } = validateItem(req.body);
+    const { errors, goal } = validateGoal(req.body);
     if (errors.length) {
       return await renderIndex(res, { status: 400, errors, form: req.body });
     }
 
-    await dbOperations.createItem(item.item_name, item.item_count, item.description);
+    await dbOperations.createGoal(goal.goal_name, goal.goal_priority, goal.goal_description);
 
     // Post/Redirect/Get: redirect after a successful POST so refreshing the
     // page does not submit the form a second time.
@@ -144,45 +144,44 @@ app.post('/create_item', async (req, res, next) => {
   }
 });
 
-// TODO (A2 - Rename): Rename the path '/delete_item' (e.g. '/delete_goal'), the
+// TODONE (A2 - Rename): Rename the path '/delete_item' (e.g. '/delete_goal'), the
 // comment below, `itemID`, `deleterecord` (must match the button name in
 // index.hbs), the error message "Invalid item selected.", and
 // dbOperations.deleteItem.
-// Route that allows me to delete a grocery list item
-app.post('/delete_item', async (req, res, next) => {
+// Route that allows me to delete a learning goal
+app.post('/delete_goal', async (req, res, next) => {
   try {
-    const itemID = parseId(req.body.deleterecord);
-    if (!itemID) {
-      return await renderIndex(res, { status: 400, errors: ['Invalid item selected.'] });
+    const goalID = parseId(req.body.deleterecord);
+    if (!goalID) {
+      return await renderIndex(res, { status: 400, errors: ['Invalid goal selected.'] });
     }
 
-    await dbOperations.deleteItem(itemID);
+    await dbOperations.deleteGoal(goalID);
     res.redirect('/');
   } catch (err) {
     next(err);
   }
 });
 
-// TODO (A2 - Rename): Rename the path '/update_item' (e.g. '/update_goal'), the
+// TODONE (A2 - Rename): Rename the path '/update_item' (e.g. '/update_goal'), the
 // comments below, validateItem, `item`, `itemID`, `updaterecord` (must match the
 // button name in edit.hbs), "Invalid item selected.", and dbOperations.updateItem.
 // You can also replace the Lab 3 TODO line with an Assignment 2 description.
-// TODO (Done) (Lab 3 - Step 4): add your update route(s) here.
-// Route that allows me to update a grocery list item
-app.post('/update_item', async (req, res, next) => {
+// Route that allows me to update a learning goal
+app.post('/update_goal', async (req, res, next) => {
   try {
-    // Code reused from create_item route to validate input and update the item 
-    const { errors, item } = validateItem(req.body);
+    // Code reused from create_goal route to validate input and update the goal
+    const { errors, goal } = validateGoal(req.body);
     if (errors.length) {
       return await renderIndex(res, { status: 400, errors, form: req.body });
     }
-    // Code modified from delete_item route to get itemID and update database
-    const itemID = parseId(req.body.updaterecord);
-    if (!itemID) {
-      return await renderIndex(res, { status: 400, errors: ['Invalid item selected.'] });
+    // Code modified from delete_goal route to get goalID and update database
+    const goalID = parseId(req.body.updaterecord);
+    if (!goalID) {
+      return await renderIndex(res, { status: 400, errors: ['Invalid goal selected.'] });
     }
 
-    await dbOperations.updateItem(itemID, item.item_name, item.item_count, item.description);
+    await dbOperations.updateGoal(goalID, goal.goal_name, goal.goal_priority, goal.goal_description);
     res.redirect('/');
   } catch (err) {
     next(err);
@@ -190,28 +189,28 @@ app.post('/update_item', async (req, res, next) => {
 });
 
 
-// TODO (A2 - Rename): Rename the path '/edit_item/:id' (e.g. '/edit_goal/:id'),
+// TODONE (A2 - Rename): Rename the path '/edit_item/:id' (e.g. '/edit_goal/:id'),
 // the comment below, `itemID`, `item`, dbOperations.getItemById, and the error
 // messages "Invalid item selected." / "That item no longer exists.".
 // The Update link's href in index.hbs must match the new path.
 // If you rename the variable passed to the view ({ item }), also rename every
 // {{item.something}} in views/edit.hbs.
-// TODO (A2 - Format): The indentation inside this try block is uneven. Re-indent
+// TODONE (A2 - Format): The indentation inside this try block is uneven. Re-indent
 // the lines so they line up with the other routes (Shift+Alt+F in VS Code).
-// Step 5: Route that displays the edit page for one grocery list item
-app.get('/edit_item/:id', async (req, res, next) => {
+// Route that displays the edit page for one learning goal
+app.get('/edit_goal/:id', async (req, res, next) => {
   try {
-    const itemID = parseId(req.params.id);
-      if (!itemID) {
-  return await renderIndex(res, { status: 400, errors: ['Invalid item selected.'] });
-}
+    const goalID = parseId(req.params.id);
+    if (!goalID) {
+      return await renderIndex(res, { status: 400, errors: ['Invalid goal selected.'] });
+    }
 
-const item = await dbOperations.getItemById(itemID);
-if (!item) {
-  return await renderIndex(res, { status: 404, errors: ['That item no longer exists.'] });
-}
+    const goal = await dbOperations.getGoalById(goalID);
+    if (!goal) {
+      return await renderIndex(res, { status: 404, errors: ['That goal no longer exists.'] });
+    }
 
-res.render('edit', { item });
+    res.render('edit', { goal });
   } catch (err) {
     next(err);
   }
@@ -277,9 +276,9 @@ app.use((err, req, res, next) => {
 
 /* ----------------------- Start server ----------------------- */
 
-// TODO (A2 - Rename): Change "Grocery app" in the log message below to "Think First".
+// TODONE (A2 - Rename): Change "Grocery app" in the log message below to "Think First".
 const server = app.listen(port, () => {
-  console.log(`Grocery app listening at http://localhost:${port}`);
+  console.log(`Think First app listening at http://localhost:${port}`);
 });
 
 // Shut down gracefully (Ctrl+C) so the database file is closed properly.

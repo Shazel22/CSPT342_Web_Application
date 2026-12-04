@@ -50,13 +50,12 @@ const db = new sqlite3.Database(
 // save, e.g. a reading_summaries table (summaryID, passage_title, summary_text,
 // created_at). One db.run(`CREATE TABLE ...`) per table.
 // Make sure the table exists. IF NOT EXISTS keeps any data already present.
-// Step 6: new column added to the database
 db.serialize(() => {
   db.run(`CREATE TABLE IF NOT EXISTS learning_goals (
     goalID     INTEGER PRIMARY KEY AUTOINCREMENT,
     goal_name  TEXT    NOT NULL,
     goal_priority INTEGER,
-    description TEXT  
+    goal_description TEXT  
   )`);
 });
 
@@ -86,7 +85,7 @@ const get = (sql, params = []) =>
 // Always use parameterized queries (the `?` placeholders) — never build SQL
 // by concatenating user input. This prevents SQL injection.
 
-// TODO (A2 - Deliverable 4 - Query file): The rubric requires every SQL query to
+// TODONE (A2 - Deliverable 4 - Query file): The rubric requires every SQL query to
 // be "listed and identified." Label each query's comment with its CRUD letter,
 // for example:  // [RETRIEVE] Display all of the user's goals
 // You need at least 4 queries covering Create, Retrieve, Update and Delete.
@@ -96,19 +95,19 @@ const get = (sql, params = []) =>
 // comment, the column names, and the table name in the SQL.
 // [RETRIEVE] Display all learning goals
 const getAllGoals = () =>
-  all('SELECT goalID, goal_name, goal_priority, description FROM learning_goals ORDER BY goalID');
+  all('SELECT goalID, goal_name, goal_priority, goal_description FROM learning_goals ORDER BY goalID');
 
 // TODONE (A2 - Rename, RETRIEVE): Rename getItemById (e.g. getGoalById), its
 // parameter goalID, the comment, the columns, and the table name.
 // [RETRIEVE] Get a single learning goal by its ID (useful for an "edit" page)
 const getGoalById = (goalID) =>
-  get('SELECT goalID, goal_name, goal_priority, description FROM learning_goals WHERE goalID = ?', [goalID]);
+  get('SELECT goalID, goal_name, goal_priority, goal_description FROM learning_goals WHERE goalID = ?', [goalID]);
 
 // TODONE (A2 - Rename, CREATE): Rename createItem (e.g. createGoal), its
 // parameters, the comment, the columns, and the table name.
 // [CREATE] Create a learning goal
-const createGoal = (goal_name, goal_priority, description) =>
-  run('INSERT INTO learning_goals (goal_name, goal_priority, description) VALUES (?, ?, ?)', [goal_name, goal_priority, description]);
+const createGoal = (goal_name, goal_priority, goal_description) =>
+  run('INSERT INTO learning_goals (goal_name, goal_priority, goal_description) VALUES (?, ?, ?)', [goal_name, goal_priority, goal_description]);
 
 // TODONE (A2 - Rename, DELETE): Rename deleteItem (e.g. deleteGoal), itemID,
 // the comment, and the table/column names in the SQL.
@@ -121,8 +120,8 @@ const deleteGoal = (goalID) =>
 // with an Assignment 2 description. Keep the parameter order in the array
 // matching the order of the ? placeholders (ID goes last for WHERE).
 // [UPDATE] Update a learning goal
-const updateGoal = (goalID, goal_name, goal_priority, description) =>
-  run('UPDATE learning_goals SET goal_name = ?, goal_priority = ?, description = ? WHERE goalID = ?', [goal_name, goal_priority, description, goalID]);
+const updateGoal = (goalID, goal_name, goal_priority, goal_description) =>
+  run('UPDATE learning_goals SET goal_name = ?, goal_priority = ?, goal_description = ? WHERE goalID = ?', [goal_name, goal_priority, goal_description, goalID]);
 
 // TODO (A2 - New, Optional): Queries for any extra tables you added above go
 // here, using the same format:
