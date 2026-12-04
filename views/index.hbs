@@ -45,13 +45,13 @@
                     <label for="goal_name">Goal Name</label>
                     <input type="text" id="goal_name" name="goal_name" class="form-control"
                            placeholder="Enter learning goal (ex. Improve Reading Comprehension)" maxlength="100"
-                           value="{{form.item_name}}" required>
+                           value="{{form.goal_name}}" required>
                 </div>
                 <div class="form-group">
                     <label for="goal_priority">Priority</label>
                     <input type="number" id="goal_priority" name="goal_priority" class="form-control"
                            placeholder="Enter priority number (ex. 2)" min="1" step="1"
-                           value="{{form.item_count}}" required>
+                           value="{{form.goal_priority}}" required>
                 </div>
                 <div class="form-group">
                     <label for="goal_description">Description (Optional)</label>
@@ -101,7 +101,7 @@
                         </tr>
                     {{else}}
                         <tr>
-                            <td colspan="4" class="text-muted">Your goal list is empty. Add an goal above.</td>
+                            <td colspan="4" class="text-muted">Your goal list is empty. Add a goal above.</td>
                         </tr>
                     {{/each}}
                     </tbody>

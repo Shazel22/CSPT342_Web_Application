@@ -14,7 +14,7 @@
              so every page has the same navigation. -->
         <main class="container my-4">
 
-<!-- TODO (A2 - Rename): UPDATE form. Update all of the following to match your renamed route and columns:
+<!-- TODONE (A2 - Rename): UPDATE form. Update all of the following to match your renamed route and columns:
      - comment and <h2> text ("Update Grocery Item:" -> e.g. "Edit Learning Goal:")
      - action="/update_item" -> your renamed POST update route in app.js (e.g. /update_goal)
      - for="", id="", name="" on each label/input -> your new column names
@@ -31,21 +31,21 @@
                     <label for="goal_name">Goal Name</label>
                     <input type="text" id="goal_name" name="goal_name" class="form-control"
                            placeholder="Enter goal name (ex. Learn JavaScript)" maxlength="100"
-                           value="{{item.goal_name}}" required>
+                           value="{{goal.goal_name}}" required>
                 </div>
                 <div class="form-group">
                     <label for="goal_priority">Priority</label>
                     <input type="number" id="goal_priority" name="goal_priority" class="form-control"
                            placeholder="Enter priority number (ex. 2)" min="1" step="1"
-                           value="{{item.goal_priority}}" required>
+                           value="{{goal.goal_priority}}" required>
                 </div>
                 <div class="form-group">
                     <label for="goal_description">Description (Optional)</label>
                     <input type="text" id="goal_description" name="goal_description" class="form-control"
-                           placeholder="Enter description (ex. Deli Item)" maxlength="100"
-                           value="{{item.goal_description}}">
+                           placeholder="Enter description (ex. Spend 10 minutes daily)" maxlength="100"
+                           value="{{goal.goal_description}}">
                 </div>
-                <button type="submit" name="updaterecord" value="{{item.goalID}}" class="btn btn-primary">Save Changes</button>
+                <button type="submit" name="updaterecord" value="{{goal.goalID}}" class="btn btn-primary">Save Changes</button>
                 <a href="/" class="btn btn-secondary">Cancel</a>
             </form>
 
