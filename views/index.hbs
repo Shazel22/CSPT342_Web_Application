@@ -3,20 +3,20 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <!-- TODO (A2 - Rename): Change the page title to your app, e.g. "Think First - My Goals" -->
-        <title>Family Grocery List</title>
+        <!-- TODONE (A2 - Rename): Change the page title to your app, e.g. "Think First - My Goals" -->
+        <title>Think First - Learning Goals</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
         <!-- Custom styles live in assets/css/styles.css (served by express.static) -->
-        <!-- TODO (A2 - Fix): This link only works after styles.css is moved into assets/css/ -->
-        <link rel="stylesheet" href="/css/styles.css">
+        <!-- TODONE (A2 - Fix): This link only works after styles.css is moved into assets/css/ -->
+        <link rel="stylesheet" href="assets/css/styles.css">
     </head>
     <body>
-        <!-- TODO (A2 - New, Optional): Add a <header> with a <nav> here (above <main>) linking to
+        <!-- TODOptional (A2 - New, Optional): Add a <header> with a <nav> here (above <main>) linking to
              your pages (Home, Survey, Reading Game, Word Lookup, Dashboard). Copy the same nav
              into every view so navigation is consistent. -->
         <main class="container my-4">
-            <!-- TODO (A2 - Rename): Change the heading to your app/page name, e.g. "Think First" or "My Learning Goals" -->
-            <h1>Family Grocery List</h1>
+            <!-- TODONE (A2 - Rename): Change the heading to your app/page name, e.g. "Think First" or "My Learning Goals" -->
+            <h1>My Learning Goals</h1>
 
             <!-- (Generic error list: no grocery wording, keep as-is.) -->
             {{#if errors.length}}
@@ -29,7 +29,7 @@
             </div>
             {{/if}}
 
-            <!-- TODO (A2 - Rename): CREATE form. Update all of the following to match your renamed route and columns:
+            <!-- TODONE (A2 - Rename): CREATE form. Update all of the following to match your renamed route and columns:
                  - comment and <h2> text ("Enter Grocery Item:" -> e.g. "Add a Learning Goal:")
                  - action="/create_item"  -> your renamed POST route in app.js (e.g. /create_goal)
                  - for="", id="", name="" on each label/input -> your new column names
@@ -38,31 +38,31 @@
                  - label text, placeholder examples ("ex. Cereal", "ex. 2", "ex. Deli Item"), and
                    the "Add Item" button text
                  - If you removed the number column, delete that whole form-group div -->
-            <!-- Form to accept grocery data -->
-            <h2>Enter Grocery Item:</h2>
-            <form action="/create_item" method="POST">
+            <!-- Form to accept learning goal data -->
+            <h2>Enter Learning Goal:</h2>
+            <form action="/create_goal" method="POST">
                 <div class="form-group">
-                    <label for="item_name">Grocery item</label>
-                    <input type="text" id="item_name" name="item_name" class="form-control"
-                           placeholder="Enter grocery item (ex. Cereal)" maxlength="100"
+                    <label for="goal_name">Goal Name</label>
+                    <input type="text" id="goal_name" name="goal_name" class="form-control"
+                           placeholder="Enter learning goal (ex. Improve Reading Comprehension)" maxlength="100"
                            value="{{form.item_name}}" required>
                 </div>
                 <div class="form-group">
-                    <label for="item_count">Quantity</label>
-                    <input type="number" id="item_count" name="item_count" class="form-control"
-                           placeholder="Enter quantity (ex. 2)" min="1" step="1"
+                    <label for="goal_priority">Priority</label>
+                    <input type="number" id="goal_priority" name="goal_priority" class="form-control"
+                           placeholder="Enter priority number (ex. 2)" min="1" step="1"
                            value="{{form.item_count}}" required>
                 </div>
                 <div class="form-group">
-                    <label for="description">Description (Optional)</label>
-                    <input type="text" id="description" name="description" class="form-control"
-                           placeholder="Enter description (ex. Deli Item)" maxlength="100"
-                           value="{{form.description}}">
+                    <label for="goal_description">Description (Optional)</label>
+                    <input type="text" id="goal_description" name="goal_description" class="form-control"
+                           placeholder="Enter description (ex. Spend 10 minutes daily)" maxlength="100"
+                           value="{{form.goal_description}}">
                 </div>
-                <button type="submit" class="btn btn-primary">Add Item</button>
+                <button type="submit" class="btn btn-primary">Add Goal</button>
             </form>
 
-            <!-- TODO (A2 - Rename): RETRIEVE table. Update all of the following:
+            <!-- TODONE (A2 - Rename): RETRIEVE table. Update all of the following:
                  - comment and <h2> text ("Grocery List:" -> e.g. "My Goals:")
                  - <th> column headings ("Grocery Item", "Quantity", "Description")
                  - #each rows -> the variable name you pass from renderIndex in app.js
@@ -70,40 +70,38 @@
                    -> your new column names
                  - colspan="4" must equal the number of <th> columns if you add/remove one
                  - the empty-list message ("Your grocery list is empty...") -->
-            <!-- Display Grocery Items -->
-            <h2 class="mt-4">Grocery List:</h2>
+            <!-- Display Learning Goals -->
+            <h2 class="mt-4">Learning Goals:</h2>
             <div class="table-responsive">
                 <table class="table table-striped table-bordered">
                     <thead>
                         <tr>
-                            <th scope="col">Grocery Item</th>
-                            <th scope="col">Quantity</th>
-                            <th scope="col">Description</th>
+                            <th scope="col">Goal Name</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Goal Description</th>
                             <th scope="col">Modify</th>
                         </tr>
                     </thead>
                     <tbody>
                     {{#each rows}}
                         <tr>
-                            <td>{{this.item_name}}</td>
-                            <td>{{this.item_count}}</td>
-                            <td>{{this.description}}</td>
+                            <td>{{this.goal_name}}</td>
+                            <td>{{this.goal_priority}}</td>
+                            <td>{{this.goal_description}}</td>
                             <td class="actions">
-                                <!-- TODO (A2 - Rename): Update href="/edit_item/..." to your renamed edit route,
-                                     action="/delete_item" to your renamed delete route, and name="deleterecord"
+                                <!-- TODONE (A2 - Rename): Update href="/edit_goal/..." to your renamed edit route,
+                                     action="/delete_goal" to your renamed delete route, and name="deleterecord"
                                      to match req.body.<name> in the delete route. Replace the Lab 3 comments below. -->
-                                <!-- TODO (Done) (Lab 3 - Step 2): add your Update form/button here -->
-                               <!-- Step 5: Changed update form to edit item link -->
-                                <a href="/edit_item/{{this.itemID}}" class="btn btn-secondary btn-sm">Update</a>
-                                <form action="/delete_item" method="POST">
+                                <a href="/edit_goal/{{this.goalID}}" class="btn btn-secondary btn-sm">Update</a>
+                                <form action="/delete_goal" method="POST">
                                     <button name="deleterecord" type="submit" class="btn btn-danger btn-sm"
-                                            value="{{this.itemID}}">Delete</button>
+                                            value="{{this.goalID}}">Delete</button>
                                 </form>
                             </td>
                         </tr>
                     {{else}}
                         <tr>
-                            <td colspan="4" class="text-muted">Your grocery list is empty. Add an item above.</td>
+                            <td colspan="4" class="text-muted">Your goal list is empty. Add an goal above.</td>
                         </tr>
                     {{/each}}
                     </tbody>
