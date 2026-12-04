@@ -9,12 +9,9 @@
 const path = require('path');
 const express = require('express');
 const dbOperations = require('./database.js');
-// TODO (A2 - New, Deliverable 3 - External API): The Merriam-Webster API needs an
-// API key. Keep it OUT of the code and out of GitHub:
-//   - Store it in a .env file (already listed in .gitignore), e.g. MW_API_KEY=...
-//   - Load it here near the other requires (for example with the "dotenv" package,
-//     installed with npm install dotenv), then read it with process.env.MW_API_KEY.
-//   - Node 18+ has a built-in fetch(), so no extra package is needed to call the API.
+// NOTE (A2 - External API): Open Trivia DB needs NO API key, so no .env file or
+// "dotenv" package is required. Node 18+ has a built-in fetch(), so no extra
+// require is needed here to call the API.
 
 const app = express();
 const port = process.env.PORT || 3000; // allow the port to be configured
@@ -83,6 +80,44 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+// TODONE (A2 - New, Step 2 - External API helper): Call the Open Trivia DB API.
+// Both quiz routes below use this function, so the API call is written only once.
+// Structure:
+//   - a comment saying what the function does
+//   - async function fetchQuizQuestions() { ... }   (no parameters needed)
+// Steps inside the function:
+//   1. await fetch('https://opentdb.com/api.php?amount=5&type=multiple&encode=url3986')
+//        amount=5         -> 5 questions
+//        type=multiple    -> multiple choice (1 correct + 3 incorrect answers)
+//        encode=url3986   -> text comes back URL-encoded instead of HTML-encoded,
+//                            so you can decode it with decodeURIComponent() later
+//   2. If response.ok is false, throw new Error('...') with a short message.
+//   3. const data = await response.json();
+//   4. If data.response_code is not 0, throw new Error('...').
+//        0 = success, 5 = too many requests (limit is 1 request every 5 seconds)
+//   5. return data;
+// Shape of `data` returned by the API:
+//   { response_code: 0,
+//     results: [ { category, difficulty, question,
+//                  correct_answer, incorrect_answers: [ '...', '...', '...' ] }, ... ] }
+// Because this function throws on failure, the try/catch in each route will
+// send the error to next(err) automatically.
+
+// Fetch 5 multiple-choice questions from Open Trivia DB.
+// encode=url3986 avoids HTML entities like &quot; in the text.
+async function fetchQuizQuestions() {
+  const url = 'https://opentdb.com/api.php?amount=5&difficulty=medium&type=multiple&encode=url3986';
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Open Trivia DB returned HTTP ${response.status}`);
+  }
+  const data = await response.json();
+  if (data.response_code !== 0) {
+    throw new Error(`Open Trivia DB returned response_code ${data.response_code}`);
+  }
+  return data;
+}
+
 // TODONE (A2 - Rename): Rename `rows` to something descriptive (e.g. `goals`) and,
 // if your home page becomes a different view (e.g. dashboard.hbs), change
 // 'index' here. Update getAllItems to your renamed database function.
@@ -99,7 +134,7 @@ async function renderIndex(res, { status = 200, errors = [], form = {} } = {}) {
 // TODO (A2 - Plan, Deliverable 3 - Routes): Assignment 2 needs AT LEAST 5 routes:
 //   - At least 3 routes ACCEPT data, using BOTH GET and POST across them
 //       (POST = form body in req.body, GET = URL data in req.params / req.query)
-//       - At least 1 of these calls an external REST API (Merriam-Webster)
+//       - At least 1 of these calls an external REST API (Open Trivia DB)
 //   - At least 3 routes RENDER data back to the user
 //       - At least 1 returns JSON from the external REST API (res.json)
 // Existing routes below (after renaming) already give you 5:
@@ -218,33 +253,38 @@ app.get('/edit_goal/:id', async (req, res, next) => {
 
 
 /* ------------------- External REST API routes ------------------- */
-// TODO (A2 - New, Deliverable 3 - Route that calls an external REST API AND returns
-// its JSON to the interface):
-// Purpose: look up a word with the Merriam-Webster API (fits the Reading
-// Comprehension Game: the user looks up an unfamiliar word in the passage).
-// Suggested route: GET /api/define/:word   (accepts data via GET in req.params)
+// Keep every route in this section ABOVE the "Error handling" section. Express
+// checks routes top to bottom, so a route placed after the 404 handler never runs.
+
+// TODO (A2 - New, Step 3 - Deliverable 3: route that returns external REST API
+// JSON to the interface):
+// Route: GET /api/quiz
+// Build this one FIRST. It is the simplest and proves the API call works.
 // Structure (same shape as the routes above):
 //   - comment above the route saying what it does and which requirement it meets
-//   - app.get( path, async (req, res, next) => { try { ... } catch (err) { next(err); } } )
+//   - app.get('/api/quiz', async (req, res, next) => { try { ... } catch (err) { next(err); } });
 // Steps inside the try block:
-//   1. Read and trim the word from req.params.word; if it is empty or not letters,
-//      respond with status 400 and a JSON error message.
-//   2. Build the Merriam-Webster URL with the word (use encodeURIComponent) and
-//      the API key from process.env.MW_API_KEY.
-//   3. await fetch(url), then check response.ok; if not ok, respond with
-//      status 502 and a JSON error message.
-//   4. await response.json() to get the data.
-//   5. Send it back with res.json(...). This is the "returns JSON data from an
-//      external REST API to the interface" requirement.
+//   1. const data = await fetchQuizQuestions();
+//   2. res.json(data);
+// Test: npm start, then open http://localhost:3000/api/quiz. You should see JSON.
 
-// TODO (A2 - New, Deliverable 3 - Route that renders external API data in a page,
-// optional but recommended):
-// Suggested route: GET /define?word=...   (accepts data via GET in req.query)
-// Same structure as above, but instead of res.json(...), pass the definitions
-// you need to a view: res.render('define', { word, definitions, errors }).
-// You would create views/define.hbs (copy the <head> of index.hbs) with a
-// GET form (method="GET" action="/define") and a section that loops over the
-// definitions with {{#each}}.
+// TODO (A2 - New, Step 5 - Deliverable 3: route that calls an external REST API
+// and renders its data on a page):
+// Route: GET /quiz   (the "Take the Preliminary Quiz" button on index.hbs links here)
+// Structure: same as GET /api/quiz above, but render a view instead of sending JSON.
+// Steps inside the try block:
+//   1. const data = await fetchQuizQuestions();
+//   2. Turn data.results into the shape the view needs, using .map(). For each question:
+//        - question: decodeURIComponent(q.question)
+//        - correct:  decodeURIComponent(q.correct_answer)
+//        - answers:  put correct_answer and the 3 incorrect_answers into ONE array,
+//                    decode each with decodeURIComponent(), then shuffle the array
+//                    (otherwise the correct answer is always in the same position)
+//   3. res.render('quiz', { questions });
+//        (views/quiz.hbs is a new file. Loop over questions with {{#each questions}}
+//         and use {{@index}} to number the answer_ / correct_ input names.)
+// Test: open http://localhost:3000/quiz. You should see 5 readable questions.
+// If you see "500" after refreshing quickly, wait 5 seconds (API rate limit).
 
 /* ----------------- Think First page routes (optional) ----------------- */
 // TODO (A2 - New, Optional): Routes for your other planned pages. These are not
@@ -256,7 +296,7 @@ app.get('/edit_goal/:id', async (req, res, next) => {
 //   - GET  /reading    render views/reading.hbs (passage + summary form)
 //   - POST /reading    save the user's summary, then res.redirect(...)
 //   - GET  /dashboard  render views/dashboard.hbs with progress data from the database
-// Login, the Preliminary Quiz, and authentication can wait for Assignment 3 / extra credit.
+// Login, the authentication can wait for Assignment 3 / extra credit.
 
 
 /* ---------------------- Error handling ---------------------- */
