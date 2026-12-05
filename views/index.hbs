@@ -15,10 +15,8 @@
              your pages (Home, Survey, Reading Game, Word Lookup, Dashboard). Copy the same nav
              into every view so navigation is consistent. -->
         <main class="container my-4">
-            <!-- TODONE (A2 - Rename): Change the heading to your app/page name, e.g. "Think First" or "My Learning Goals" -->
             <h1>My Learning Goals</h1>
-
-            <!-- (Generic error list: no grocery wording, keep as-is.) -->
+            <a href="/quiz" class="btn btn-primary">Take the Preliminary Quiz</a>
             {{#if errors.length}}
             <div class="alert alert-danger" role="alert">
                 <ul class="mb-0">
@@ -107,18 +105,6 @@
                     </tbody>
                 </table>
             </div>
-
-            <!-- TODO (A2 - New, Deliverable 3 - External API on the interface): Word lookup section.
-                 Place it here (inside <main>, after the table) or on its own page (views/define.hbs).
-                 Structure:
-                   <section> with an <h2> heading (e.g. "Look Up a Word")
-                     <form> using method="GET" pointing at your define route in app.js
-                       one .form-group div: <label for="word"> + <input id="word" name="word" class="form-control" required>
-                       a submit button (class="btn btn-primary")
-                     an area to show results: #if definitions exist, #each over them in a list,
-                     else a "no results" message
-                 If you use the JSON route (/api/define/:word) instead of a page render, you will need a
-                 small client-side script in assets/js/ that calls fetch() and writes the result into the page. -->
         </main>
     </body>
 </html>

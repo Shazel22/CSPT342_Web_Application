@@ -318,6 +318,23 @@ app.get('/quiz', async (req, res, next) => {
   }
 });
 
+// Route that accepts the submitted quiz answers (POST) and shows the score.
+app.post('/quiz', async (req, res, next) => {
+  try {
+    const total = 5;
+    let score = 0;
+
+    for (let i = 0; i < total; i++) {
+      if (req.body['answer_' + i] === req.body['correct_' + i]) {
+        score++;
+      }
+    }
+
+    res.render('quiz-result', { score, total });
+  } catch (err) {
+    next(err);
+  }
+});
 
 /* ----------------- Think First page routes (optional) ----------------- */
 // TODOpt (A2 - New, Optional): Routes for your other planned pages. These are not
