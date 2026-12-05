@@ -3,18 +3,36 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <!-- TODONE (A2 - Rename): Change the page title to your app, e.g. "Think First - My Goals" -->
-        <title>Think First - Learning Goals</title>
+        <title>Think First - Preliminary Quiz</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-        <!-- Custom styles live in assets/css/styles.css (served by express.static) -->
-        <!-- TODONE (A2 - Fix): This link only works after styles.css is moved into assets/css/ -->
-        <link rel="stylesheet" href="assets/css/styles.css">
+        <link rel="stylesheet" href="/css/styles.css">
     </head>
     <body>
-        <!-- TODOptional (A2 - New, Optional): Add a <header> with a <nav> here (above <main>) linking to
-             your pages (Home, Survey, Reading Game, Word Lookup, Dashboard). Copy the same nav
-             into every view so navigation is consistent. -->
         <main class="container my-4">
+            <h1>Preliminary Quiz</h1>
+            <p>Welcome to the Preliminary Quiz! Answer the following questions:</p>
+            <form action="/quiz" method="POST">
+                {{#each questions}}
+                <fieldset class="form-group mb-4">
+                    <legend class="h5">{{this.number}}. {{this.question}}</legend>
+
+                    {{#each this.answers}}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio"
+                               name="answer_{{../index}}"
+                               id="q{{../index}}_a{{@index}}"
+                               value="{{this}}">
+                        <label class="form-check-label" for="q{{../index}}_a{{@index}}">{{this}}</label>
+                    </div>
+                    {{/each}}
+
+                    <input type="hidden" name="correct_{{this.index}}" value="{{this.correct}}">
+                </fieldset>
+                {{/each}}
+
+                <button type="submit" class="btn btn-primary">Submit Quiz</button>
+                <a href="/" class="btn btn-secondary">Cancel</a>
+            </form>
         </main>
     </body>
 </html>

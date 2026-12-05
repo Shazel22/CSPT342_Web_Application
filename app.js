@@ -104,7 +104,6 @@ function parseId(value) {
 // send the error to next(err) automatically.
 
 // Fetch 5 multiple-choice questions from Open Trivia DB.
-// encode=url3986 avoids HTML entities like &quot; in the text.
 async function fetchQuizQuestions() {
   const url = 'https://opentdb.com/api.php?amount=5&difficulty=medium&type=multiple&encode=url3986';
   const response = await fetch(url);
@@ -268,6 +267,16 @@ app.get('/edit_goal/:id', async (req, res, next) => {
 //   2. res.json(data);
 // Test: npm start, then open http://localhost:3000/api/quiz. You should see JSON.
 
+// Route that returns the external REST API's JSON to the interface.
+app.get('/api/quiz', async (req, res, next) => {
+  try {
+    const data = await fetchQuizQuestions();
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // TODO (A2 - New, Step 5 - Deliverable 3: route that calls an external REST API
 // and renders its data on a page):
 // Route: GET /quiz   (the "Take the Preliminary Quiz" button on index.hbs links here)
@@ -286,8 +295,32 @@ app.get('/edit_goal/:id', async (req, res, next) => {
 // Test: open http://localhost:3000/quiz. You should see 5 readable questions.
 // If you see "500" after refreshing quickly, wait 5 seconds (API rate limit).
 
+// Route that calls the external REST API and renders the questions on a page.
+app.get('/quiz', async (req, res, next) => {
+  try {
+    const data = await fetchQuizQuestions();
+
+    const questions = data.results.map((q, i) => {
+      const correct = decodeURIComponent(q.correct_answer);
+      const incorrect = q.incorrect_answers.map((a) => decodeURIComponent(a));
+      return {
+        index: i,                        
+        number: i + 1,                   
+        question: decodeURIComponent(q.question),
+        correct,
+        answers: ([correct, ...incorrect]),
+      };
+    });
+
+    res.render('quiz', { questions });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
 /* ----------------- Think First page routes (optional) ----------------- */
-// TODO (A2 - New, Optional): Routes for your other planned pages. These are not
+// TODOpt (A2 - New, Optional): Routes for your other planned pages. These are not
 // required for Assignment 2 if you already have 5+ routes, but each one you add
 // counts toward the route minimum. Follow the same pattern for each:
 //   comment -> app.get / app.post -> try { validate -> dbOperations call -> render or redirect } catch -> next(err)
