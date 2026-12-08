@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {{> head title=pageTitle}}
+    </head>
+    <body>
+        {{> header}}
+        <main id="main" class="container my-4" tabindex="-1">
+            {{!-- Friendly 404 / 500 page with a way back into the app (Nielsen #9). --}}
+            <h1>{{heading}}</h1>
+            <p>{{message}}</p>
+            <a href="/" class="btn btn-primary">Go to Home</a>
+            <a href="/goals" class="btn btn-secondary">View my learning goals</a>
+        </main>
+    </body>
+</html>

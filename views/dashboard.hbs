@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {{> head title="Think First - Home"}}
+    </head>
+    <body>
+        {{> header}}
+        <main id="main" class="container my-4" tabindex="-1">
+            <h1>Welcome to Think First</h1>
+            <p class="lead">Think First helps you strengthen independent thinking skills, one goal at a time.</p>
+
+            <h2 class="h5">How it works</h2>
+            <ol>
+                <li>Take the Preliminary Quiz to get a baseline of where you stand.</li>
+                <li>Set learning goals for the areas you want to improve.</li>
+                <li>Update your goals as you make progress.</li>
+            </ol>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <section class="card h-100" aria-labelledby="quiz-card-heading">
+                        <div class="card-body d-flex flex-column">
+                            <h2 id="quiz-card-heading" class="h4 card-title">Preliminary Quiz</h2>
+                            <p class="card-text">5 multiple-choice questions. Not timed, and you can retake it any time.</p>
+                            <a href="/quiz" class="btn btn-primary mt-auto align-self-start">Take the Preliminary Quiz</a>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <section class="card h-100" aria-labelledby="goals-card-heading">
+                        <div class="card-body d-flex flex-column">
+                            <h2 id="goals-card-heading" class="h4 card-title">My Learning Goals</h2>
+                            {{#if goalCount}}
+                            <p class="card-text">You have {{goalCountText}}.</p>
+                            <p class="card-text">Top priority: <strong>{{topGoal}}</strong></p>
+                            <a href="/goals" class="btn btn-primary mt-auto align-self-start">View my learning goals</a>
+                            {{else}}
+                            <p class="card-text">You haven't set any learning goals yet.</p>
+                            <a href="/goals" class="btn btn-primary mt-auto align-self-start">Add your first goal</a>
+                            {{/if}}
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </body>
+</html>

@@ -66,9 +66,9 @@ const get = (sql, params = []) =>
 // Always use parameterized queries (the `?` placeholders) — never build SQL
 // by concatenating user input. This prevents SQL injection.
 
-// [RETRIEVE] Display all learning goals
+// [RETRIEVE] Display all learning goals, highest priority first (1 = High, 2 = Medium, 3 = Low)
 const getAllGoals = () =>
-  all('SELECT goalID, goal_name, goal_priority, goal_description FROM learning_goals ORDER BY goalID');
+  all('SELECT goalID, goal_name, goal_priority, goal_description FROM learning_goals ORDER BY goal_priority, goalID');
 
 // [RETRIEVE] Get a single learning goal by its ID (useful for an "edit" page)
 const getGoalById = (goalID) =>

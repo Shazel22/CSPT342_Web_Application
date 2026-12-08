@@ -1,29 +1,185 @@
-/* TODO (A2 - Fix): Move this file to assets/css/styles.css. app.js serves static
- * files from the `assets` folder, so the pages request /css/styles.css and
- * currently get a 404 because this file is in the project root. */
+/* Think First custom styles.
+ * Loaded after Bootstrap, so these rules override Bootstrap's defaults.
+ * Contrast ratios in the comments were checked against WCAG 2.2 AA. */
 
-/* TODO (A2 - Rename): Change "grocery list app" below to "Think First". */
-/* Custom styles for the grocery list app.
- * Keeping CSS in its own file (instead of a <style> block) keeps the
- * template focused on structure and lets the browser cache the styles. */
+body {
+  background-color: #ffffff;
+  color: #212529;
+}
 
 main.container {
   max-width: 800px;
 }
 
-/* Place the Delete (and your Update) buttons side by side */
+/* <main> receives focus from the skip link; it doesn't need its own outline. */
+main:focus {
+  outline: none;
+}
+
+/* ---------- Skip link (WCAG 2.4.1 Bypass Blocks) ---------- */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  background-color: #ffffff;
+  color: #000000;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* ---------- Shared header and navigation ---------- */
+.site-header {
+  background-color: #212529; /* white text on this: 15.4:1 */
+}
+
+.site-header .container {
+  max-width: 800px;
+  display: flex;
+  flex-wrap: wrap; /* wraps instead of scrolling sideways on narrow screens (WCAG 1.4.10) */
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.site-brand,
+.site-brand:hover {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 0.25rem 0; /* keeps each link at least 24px tall (WCAG 2.5.8 Target Size) */
+  color: #ffffff;
+}
+
+.site-nav a:hover {
+  color: #ffffff;
+}
+
+/* Current page: shown with underline + bold, not color alone. */
+.site-nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- Color contrast fixes (WCAG 1.4.3 and 1.4.11) ---------- */
+
+/* Bootstrap's link blue (#007bff) is only 3.98:1 on white. #0056b3 is 7.0:1. */
+a {
+  color: #0056b3;
+}
+
+a:hover {
+  color: #003d80;
+}
+
+/* Bootstrap's primary button (white on #007bff) is 3.98:1. White on #0056b3 is 7.0:1. */
+.btn-primary {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:not(:disabled):not(.disabled):active {
+  background-color: #003d80;
+  border-color: #003d80;
+}
+
+/* Bootstrap's input borders (#ced4da) are 1.49:1 on white. #767676 is 4.54:1. */
+.form-control,
+.custom-select {
+  border-color: #767676;
+}
+
+/* ---------- Visible keyboard focus (WCAG 2.4.7 Focus Visible) ---------- */
+/* Bootstrap's focus glow is very faint, so add a solid outline. */
+a:focus-visible,
+.btn:focus-visible,
+button:focus-visible,
+.form-control:focus-visible,
+.custom-select:focus-visible,
+.form-check-input:focus-visible,
+[tabindex="-1"]:focus-visible {
+  outline: 3px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+/* Inside the dark header, use a white outline so it stays visible. */
+.site-header a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Quiz ---------- */
+/* Slightly larger radio buttons with more space between answers (WCAG 2.5.8). */
+.form-check {
+  padding-left: 1.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.form-check-input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+  margin-left: -1.75rem;
+}
+
+/* Results review: the colored bar is extra; "Correct"/"Incorrect" text carries the meaning. */
+.quiz-review {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #dee2e6;
+  border-left-width: 6px;
+}
+
+.quiz-review-correct {
+  border-left-color: #1e7e34;
+}
+
+.quiz-review-incorrect {
+  border-left-color: #b21f2d;
+}
+
+.text-success-strong {
+  color: #1e7e34; /* 5.1:1 on white */
+  font-weight: 700;
+}
+
+.text-danger-strong {
+  color: #b21f2d; /* 6.7:1 on white */
+  font-weight: 700;
+}
+
+/* ---------- Learning goals table ---------- */
+/* Place the Edit and Delete buttons side by side */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .actions form {
   margin: 0;
 }
-
-/* TODO (A2 - New, Optional): Add styles for your new pages below, one commented
- * section per page so they are easy to find, e.g.:
- *   Goals Survey page
- *   Reading Comprehension page (passage text, summary box)
- *   Word definition results (from the Merriam-Webster API)
- *   Dashboard page (progress display) */

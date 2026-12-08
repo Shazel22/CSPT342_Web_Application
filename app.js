@@ -1,8 +1,9 @@
 // Name: [SKYE HAZEL]
-// Course: CPST342 - Assignment 2 - Think First App
+// Course: CPST342 - Assignment 3 - Think First App
 
 const path = require('path');
 const express = require('express');
+const hbs = require('hbs');
 const dbOperations = require('./database.js');
 // NOTE (A2 - External API): Open Trivia DB needs NO API key, so no .env file or
 // "dotenv" package is required. Node 18+ has a built-in fetch(), so no extra
@@ -22,6 +23,10 @@ app.use(express.static(path.join(__dirname, 'assets')));
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'hbs');
 
+// Shared page pieces (head, header/nav, form fields, error summary) live in
+// views/partials and are used in a view with {{> name}}.
+hbs.registerPartials(path.join(__dirname, 'views', 'partials'));
+
 // Parse application/json
 // (Deliverable 3 - Request-body parsing: already met by this and the next app.use.)
 app.use(express.json());
@@ -31,24 +36,46 @@ app.use(express.urlencoded({ extended: true }));
 
 /* ------------------------- Helpers ------------------------- */
 
-// Validate grocery form input on the server. Never trust the browser alone:
-// HTML `required`/`min` attributes can be bypassed.
+// Priority is stored as 1/2/3 in goal_priority and shown as High/Medium/Low.
+const PRIORITY_LABELS = { 1: 'High', 2: 'Medium', 3: 'Low' };
+
+// Options for the Priority <select>, with the current value pre-selected.
+function priorityOptions(selected) {
+  return [1, 2, 3].map((value) => ({
+    value,
+    label: PRIORITY_LABELS[value],
+    selected: Number(selected) === value,
+  }));
+}
+
+// Success messages shown after add/update/delete (Nielsen #1 Visibility of system status).
+// Only these fixed messages can be shown, so the URL can't inject other text.
+const STATUS_MESSAGES = {
+  added: 'Your learning goal was added.',
+  updated: 'Your learning goal was updated.',
+  deleted: 'Your learning goal was deleted.',
+};
+
+// Validate learning goal form input on the server. Never trust the browser alone:
+// HTML `required`/`maxlength` attributes can be bypassed.
+// Returns an error message per field (fieldErrors) so each one can be shown next to
+// its input, plus a list (errors) for the summary at the top of the form.
 function validateGoal({ goal_name, goal_priority, goal_description }) {
   const name = typeof goal_name === 'string' ? goal_name.trim() : '';
   const priority = Number(goal_priority);
   const desc = typeof goal_description === 'string' ? goal_description.trim() : '';
-  const errors = [];
+  const fieldErrors = {};
 
-  if (!name) errors.push('Goal name is required.');
-  if (name.length > 100) errors.push('Goal name must be 100 characters or fewer.');
-  if (!Number.isInteger(priority) || priority < 1) errors.push('Priority must be a whole number of at least 1.');
-  if (desc.length > 100) errors.push('Description must be 100 characters or fewer.');
+  if (!name) fieldErrors.goal_name = 'Enter a goal name.';
+  else if (name.length > 100) fieldErrors.goal_name = 'Goal name must be 100 characters or fewer.';
+  if (!PRIORITY_LABELS[priority]) fieldErrors.goal_priority = 'Choose a priority: High, Medium, or Low.';
+  if (desc.length > 100) fieldErrors.goal_description = 'Description must be 100 characters or fewer.';
 
-  return { errors, goal: { goal_name: name, goal_priority: priority, goal_description: desc } };
+  const errors = Object.entries(fieldErrors).map(([field, message]) => ({ field, message }));
+  return { errors, fieldErrors, goal: { goal_name: name, goal_priority: priority, goal_description: desc } };
 }
 
 // Validate a record ID coming from a form or URL.
-// (Generic helper: no grocery wording, keep as-is.)
 function parseId(value) {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 ? id : null;
@@ -68,20 +95,48 @@ async function fetchQuizQuestions() {
   return data;
 }
 
-// Render the home page with the current list (plus an optional error message).
-async function renderIndex(res, { status = 200, errors = [], form = {} } = {}) {
-  const goal_rows = await dbOperations.getAllGoals();
-  res.status(status).render('index', { rows: goal_rows, errors, form });
+// Render the Learning Goals page with the current list, plus optional
+// errors (from a failed form submission) or a success message.
+async function renderGoals(res, { status = 200, errors = [], fieldErrors = {}, form = {}, message = null } = {}) {
+  const goals = (await dbOperations.getAllGoals()).map((goal) => ({
+    ...goal,
+    priority_label: PRIORITY_LABELS[goal.goal_priority] || 'Not set',
+  }));
+  res.status(status).render('goals', {
+    goals,
+    errors,
+    fieldErrors,
+    form,
+    message,
+    priorityOptions: priorityOptions(form.goal_priority),
+    nav: { goals: true },
+  });
 }
 
 /* -------------------------- Routes -------------------------- */
 // Express 4 does not catch errors thrown inside async functions, so each
 // async route wraps its work in try/catch and passes errors to next().
 
-// Route to home - display all goals
+// Route to home - dashboard with links to the quiz and a summary of the user's goals
 app.get('/', async (req, res, next) => {
   try {
-    await renderIndex(res);
+    const goals = await dbOperations.getAllGoals(); // sorted by priority, so goals[0] is the top priority
+    const goalCount = goals.length;
+    res.render('dashboard', {
+      goalCount,
+      goalCountText: goalCount === 1 ? '1 learning goal' : `${goalCount} learning goals`,
+      topGoal: goalCount ? goals[0].goal_name : null,
+      nav: { home: true },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Route to display all learning goals (and a success message after add/update/delete)
+app.get('/goals', async (req, res, next) => {
+  try {
+    await renderGoals(res, { message: STATUS_MESSAGES[req.query.msg] || null });
   } catch (err) {
     next(err);
   }
@@ -90,31 +145,35 @@ app.get('/', async (req, res, next) => {
 // Route to create a learning goal
 app.post('/create_goal', async (req, res, next) => {
   try {
-    const { errors, goal } = validateGoal(req.body);
+    const { errors, fieldErrors, goal } = validateGoal(req.body);
     if (errors.length) {
-      return await renderIndex(res, { status: 400, errors, form: req.body });
+      return await renderGoals(res, { status: 400, errors, fieldErrors, form: req.body });
     }
 
     await dbOperations.createGoal(goal.goal_name, goal.goal_priority, goal.goal_description);
 
     // Post/Redirect/Get: redirect after a successful POST so refreshing the
     // page does not submit the form a second time.
-    res.redirect('/');
+    res.redirect('/goals?msg=added');
   } catch (err) {
     next(err);
   }
 });
 
 // Route that allows me to delete a learning goal
+// (the browser asks the user to confirm first - see assets/js/site.js)
 app.post('/delete_goal', async (req, res, next) => {
   try {
     const goalID = parseId(req.body.deleterecord);
-    if (!goalID) {
-      return await renderIndex(res, { status: 400, errors: ['Invalid goal selected.'] });
+    const result = goalID ? await dbOperations.deleteGoal(goalID) : null;
+    if (!result || result.changes === 0) {
+      return await renderGoals(res, {
+        status: 404,
+        errors: [{ message: 'That goal could not be found. It may already have been deleted.' }],
+      });
     }
 
-    await dbOperations.deleteGoal(goalID);
-    res.redirect('/');
+    res.redirect('/goals?msg=deleted');
   } catch (err) {
     next(err);
   }
@@ -123,39 +182,57 @@ app.post('/delete_goal', async (req, res, next) => {
 // Route that allows me to update a learning goal
 app.post('/update_goal', async (req, res, next) => {
   try {
-    // Code reused from create_goal route to validate input and update the goal
-    const { errors, goal } = validateGoal(req.body);
-    if (errors.length) {
-      return await renderIndex(res, { status: 400, errors, form: req.body });
-    }
-    // Code modified from delete_goal route to get goalID and update database
     const goalID = parseId(req.body.updaterecord);
     if (!goalID) {
-      return await renderIndex(res, { status: 400, errors: ['Invalid goal selected.'] });
+      return await renderGoals(res, { status: 400, errors: [{ message: 'That goal could not be found.' }] });
     }
 
-    await dbOperations.updateGoal(goalID, goal.goal_name, goal.goal_priority, goal.goal_description);
-    res.redirect('/');
+    // If the input is invalid, show the EDIT page again with the user's values,
+    // so they can't accidentally create a duplicate from the Add form (Nielsen #5).
+    const { errors, fieldErrors, goal } = validateGoal(req.body);
+    if (errors.length) {
+      return res.status(400).render('edit', {
+        goal: { ...req.body, goalID },
+        errors,
+        fieldErrors,
+        priorityOptions: priorityOptions(req.body.goal_priority),
+        nav: { goals: true },
+      });
+    }
+
+    const result = await dbOperations.updateGoal(goalID, goal.goal_name, goal.goal_priority, goal.goal_description);
+    if (result.changes === 0) {
+      return await renderGoals(res, {
+        status: 404,
+        errors: [{ message: 'That goal could not be found. It may have been deleted.' }],
+      });
+    }
+
+    res.redirect('/goals?msg=updated');
   } catch (err) {
     next(err);
   }
 });
 
-
 // Route that displays the edit page for one learning goal
 app.get('/edit_goal/:id', async (req, res, next) => {
   try {
     const goalID = parseId(req.params.id);
-    if (!goalID) {
-      return await renderIndex(res, { status: 400, errors: ['Invalid goal selected.'] });
-    }
-
-    const goal = await dbOperations.getGoalById(goalID);
+    const goal = goalID ? await dbOperations.getGoalById(goalID) : null;
     if (!goal) {
-      return await renderIndex(res, { status: 404, errors: ['That goal no longer exists.'] });
+      return await renderGoals(res, {
+        status: 404,
+        errors: [{ message: 'That goal could not be found. It may have been deleted.' }],
+      });
     }
 
-    res.render('edit', { goal });
+    res.render('edit', {
+      goal,
+      errors: [],
+      fieldErrors: {},
+      priorityOptions: priorityOptions(goal.goal_priority),
+      nav: { goals: true },
+    });
   } catch (err) {
     next(err);
   }
@@ -179,70 +256,96 @@ app.get('/api/quiz', async (req, res, next) => {
 // Route that calls the external REST API and renders the questions on a page.
 app.get('/quiz', async (req, res, next) => {
   try {
-    const data = await fetchQuizQuestions();
+    let data;
+    try {
+      data = await fetchQuizQuestions();
+    } catch (apiErr) {
+      // The API is down or its rate limit (1 request every 5 seconds) was hit.
+      // Show a friendly message with a Try again button instead of a 500 page (Nielsen #9).
+      console.error(apiErr);
+      return res.status(503).render('quiz', { loadError: true, nav: { quiz: true } });
+    }
 
     const questions = data.results.map((q, i) => {
       const correct = decodeURIComponent(q.correct_answer);
       const incorrect = q.incorrect_answers.map((a) => decodeURIComponent(a));
       return {
-        index: i,                        
-        number: i + 1,                   
+        index: i,
+        number: i + 1,
         question: decodeURIComponent(q.question),
+        category: decodeURIComponent(q.category),
         correct,
-        answers: ([correct, ...incorrect].sort()),
+        answers: [correct, ...incorrect].sort(),
       };
     });
 
-    res.render('quiz', { questions });
+    res.render('quiz', { questions, nav: { quiz: true } });
   } catch (err) {
     next(err);
   }
 });
 
-// Route that accepts the submitted quiz answers (POST) and shows the score.
+// Route that accepts the submitted quiz answers (POST) and shows the score
+// plus a question-by-question review (Nielsen #6).
 app.post('/quiz', async (req, res, next) => {
   try {
-    const total = 5;
-    let score = 0;
-
-    for (let i = 0; i < total; i++) {
-      if (req.body['answer_' + i] === req.body['correct_' + i]) {
-        score++;
-      }
+    const results = [];
+    for (let i = 0; req.body['question_' + i] !== undefined; i++) {
+      const yourAnswer = req.body['answer_' + i];
+      const correct = req.body['correct_' + i];
+      results.push({
+        number: i + 1,
+        question: req.body['question_' + i],
+        category: req.body['category_' + i],
+        yourAnswer: yourAnswer || 'No answer',
+        correct,
+        isCorrect: yourAnswer === correct,
+      });
     }
 
-    res.render('quiz-result', { score, total });
+    // Nothing was submitted (e.g. the page was opened directly) - start the quiz instead.
+    if (!results.length) {
+      return res.redirect('/quiz');
+    }
+
+    const score = results.filter((r) => r.isCorrect).length;
+    res.render('quiz-result', { score, total: results.length, results, nav: { quiz: true } });
   } catch (err) {
     next(err);
   }
 });
-
-/* ----------------- Think First page routes (optional) ----------------- */
-// TODOpt (A2 - New, Optional): Routes for your other planned pages. These are not
-// required for Assignment 2 if you already have 5+ routes, but each one you add
-// counts toward the route minimum. Follow the same pattern for each:
-//   comment -> app.get / app.post -> try { validate -> dbOperations call -> render or redirect } catch -> next(err)
-//   - GET  /survey     render views/survey.hbs (Goals Survey form)
-//   - POST /survey     save survey answers, then res.redirect('/')
-//   - GET  /reading    render views/reading.hbs (passage + summary form)
-//   - POST /reading    save the user's summary, then res.redirect(...)
-//   - GET  /dashboard  render views/dashboard.hbs with progress data from the database
-// Login, the authentication can wait for Assignment 3 / extra credit.
 
 
 /* ---------------------- Error handling ---------------------- */
-// (Generic: no grocery wording. Keep these two handlers LAST, after every route.)
+// Keep these two handlers LAST, after every route.
+// Both show a friendly page with links back into the app (Nielsen #9).
 
 // 404 - no route matched
 app.use((req, res) => {
-  res.status(404).send('404 - Page not found');
+  res.status(404).render('error', {
+    pageTitle: 'Think First - Page Not Found',
+    heading: 'Page not found',
+    message: "We couldn't find the page you were looking for. Check the address, or use the links below.",
+    nav: {},
+  });
 });
 
 // 500 - something went wrong (must have 4 arguments for Express to treat it
 // as an error handler). Log details on the server; don't leak them to users.
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).send('500 - Something went wrong. Check the server console.');
+  if (res.headersSent) {
+    return next(err);
+  }
+  res.status(500).render('error', {
+    pageTitle: 'Think First - Something Went Wrong',
+    heading: 'Something went wrong',
+    message: 'Sorry, something went wrong on our end. Please try again in a moment.',
+    nav: {},
+  }, (renderErr, html) => {
+    // If the error page itself fails, fall back to plain text.
+    res.send(renderErr ? 'Something went wrong. Please try again later.' : html);
+  });
 });
 
 /* ----------------------- Start server ----------------------- */

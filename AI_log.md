@@ -8,10 +8,9 @@ Name: Skye Hazel
 - Version or model, if shown: Opus 5.5
 
 
-## Prompt log (at least 6)
+## Prompt log
 
 | # | Where I used it (file or part) | My prompt | What the AI returned (short summary) |
-
 |---|---|---|---|
 | 1 | Project planning (how Lab 3 maps to Assignment 2) | In my app, I want a user to be able to do the following: Set up a username and password, Set their learning goals (they should have the ability to create, update, and delete), Take a preliminary quiz related to their learning goals to establish a baseline score (using free API), See a dashboard to track progress.  What structure is already in place from Lab 3 that will allow me to modify the code for my app purposes, and what will I need to create net new for Assignment 2? | The AI explained that the Lab 3 grocery code can be reused for goals and that the API calls, attempt tables, and scoring are new work. It suggested leaving login for later and gave a build order. |
 | 2 | `app.js`, `database.js`, `views/index.hbs`, `views/edit.hbs`, `styles.css` (TODO comments) | In the same way that the professor left "To-Do" comments in the files for Lab 3. I want you to leave comments in all of the areas where I will need to remove the grocery app language and change it to my application language. I also want you to add comments as placeholders to ensure that I have the right formatting and code structure/hierarchy where I will need to add net new code to meet Assignment 2 requirements. Only add comments, do not write any code. | The AI added TODO comments to all five code files without changing any code. It also flagged problems such as the stylesheet not loading and the `extended: false` setting that didn't match the README. |

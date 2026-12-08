@@ -1,0 +1,41 @@
+{{!-- Shared learning-goal form fields, used by the Add form (goals.hbs) and the Edit form (edit.hbs).
+     Usage: {{> goal_fields values=form}}  (also reads fieldErrors and priorityOptions from the page)
+     Field errors are tied to their inputs with aria-invalid + aria-describedby (WCAG 3.3.1, 1.3.1). --}}
+<div class="form-group">
+    <label for="goal_name">Goal name</label>
+    <input type="text" id="goal_name" name="goal_name" maxlength="100" required
+           class="form-control{{#if fieldErrors.goal_name}} is-invalid{{/if}}"
+           value="{{values.goal_name}}"
+           aria-describedby="goal_name-hint{{#if fieldErrors.goal_name}} goal_name-error{{/if}}"
+           {{#if fieldErrors.goal_name}}aria-invalid="true"{{/if}}>
+    <small id="goal_name-hint" class="form-text text-muted">For example: Improve reading comprehension</small>
+    {{#if fieldErrors.goal_name}}
+    <div id="goal_name-error" class="invalid-feedback">{{fieldErrors.goal_name}}</div>
+    {{/if}}
+</div>
+<div class="form-group">
+    <label for="goal_priority">Priority</label>
+    <select id="goal_priority" name="goal_priority" required
+            class="custom-select{{#if fieldErrors.goal_priority}} is-invalid{{/if}}"
+            {{#if fieldErrors.goal_priority}}aria-invalid="true" aria-describedby="goal_priority-error"{{/if}}>
+        <option value="">Choose a priority</option>
+        {{#each priorityOptions}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+        {{/each}}
+    </select>
+    {{#if fieldErrors.goal_priority}}
+    <div id="goal_priority-error" class="invalid-feedback">{{fieldErrors.goal_priority}}</div>
+    {{/if}}
+</div>
+<div class="form-group">
+    <label for="goal_description">Description (optional)</label>
+    <input type="text" id="goal_description" name="goal_description" maxlength="100"
+           class="form-control{{#if fieldErrors.goal_description}} is-invalid{{/if}}"
+           value="{{values.goal_description}}"
+           aria-describedby="goal_description-hint{{#if fieldErrors.goal_description}} goal_description-error{{/if}}"
+           {{#if fieldErrors.goal_description}}aria-invalid="true"{{/if}}>
+    <small id="goal_description-hint" class="form-text text-muted">For example: Spend 10 minutes reading each day</small>
+    {{#if fieldErrors.goal_description}}
+    <div id="goal_description-error" class="invalid-feedback">{{fieldErrors.goal_description}}</div>
+    {{/if}}
+</div>

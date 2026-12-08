@@ -1,0 +1,16 @@
+{{!-- Shared skip link, site header and navigation (Nielsen #3 User control and freedom).
+     Each route passes nav: { home: true } / { goals: true } / { quiz: true } so the
+     current page is marked with aria-current="page". --}}
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+    <div class="container">
+        <a class="site-brand" href="/">Think First</a>
+        <nav aria-label="Main">
+            <ul class="site-nav">
+                <li><a href="/" {{#if nav.home}}aria-current="page"{{/if}}>Home</a></li>
+                <li><a href="/goals" {{#if nav.goals}}aria-current="page"{{/if}}>Learning Goals</a></li>
+                <li><a href="/quiz" {{#if nav.quiz}}aria-current="page"{{/if}}>Preliminary Quiz</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
