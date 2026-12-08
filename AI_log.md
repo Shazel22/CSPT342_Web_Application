@@ -8,7 +8,7 @@ Name: Skye Hazel
 - Version or model, if shown: Opus 5.5
 
 
-## Prompt log
+## Prompt log - Assignment 2
 
 | # | Where I used it (file or part) | My prompt | What the AI returned (short summary) |
 |---|---|---|---|
@@ -22,5 +22,7 @@ Name: Skye Hazel
 | 8 | `app.js` (`POST /quiz` route) and `views/quiz-result.hbs` | Provide detailed steps for how to create the route to get the show the user their results. [pasted Step 8: Add POST /quiz instructions] | The AI walked through writing the route that counts correct answers and renders the score. It also gave test cases and fixes for common errors. |
 | 9 | `views/quiz-result.hbs` | I want the user to be able to see their score on a new page.  They should have the option to retake the quiz or go back to setting a learning goal.  How can I do with with the fewest lines of code?  Show an example. | The AI said only the template needs to change. It suggested two links, one to retake the quiz and one back to the goals page. | 
 
-ASSIGNMENT 3
+## Prompt log - Assignment 3
+| # | Where I used it (file or part) | My prompt | What the AI returned (short summary) |
+|---|---|---|---|
 | 10 | `app.js`, `views/` (dashboard, goals, quiz, error pages), `assets/`, README (Deliverable 7) | Here is a table (see AUDIT.md) identifying application issues, the associated Nielsen heuristics, and a planned fixed.  Make the following changes and identify to me if there are any issues with the planned fixes.  Ask questions if needed.  | The AI made ten usability changes based on my Deliverable 7 table, including a shared navigation header, a friendlier quiz error message, success messages, a delete confirmation, priority options, and a dashboard home page. It also added accessibility fixes such as better color contrast, visible focus outlines, and labeled form errors. |
