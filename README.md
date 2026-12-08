@@ -156,6 +156,8 @@ Heroku will need to be configured to host your site from the GitHub repository i
 
 Update the repository Readme file to include the URL from Heroku
 
+Heroku URL: https://think-first-luc-547a592e55ea.herokuapp.com/
+
 ### Deliverable 7 - Usability and accessibility (10 Points)
 
 Evaluate and improve the application's user experience using Jakob Nielsen's 10 usability heuristics. Review each user-facing page and key task flow, and document usability issues found and the changes made to address them.
