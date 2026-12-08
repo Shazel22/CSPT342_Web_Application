@@ -175,7 +175,7 @@ Evaluate and improve the application's user experience using Jakob Nielsen's 10 
 
 Use semantic HTML and native elements first. Add ARIA roles, accessible names, states, and properties where needed to communicate interface semantics to assistive technology; do not use ARIA to replace semantics already provided by native elements. The site must meet WCAG 2.2 Level AA requirements, including keyboard access, visible focus, sufficient contrast, text alternatives, labeled form controls, and accessible error feedback.
 
-# Heuristics Audit
+### Heuristics Audit
 
 | # | Application Issue | Nielsen Heuristic | Planned Fix | Identified By |
 |---|---|---|---|---|
@@ -197,7 +197,14 @@ Use semantic HTML and native elements first. Add ARIA roles, accessible names, s
 | 16 | Edit page has no `<h1>` and an inconsistent title | #4 Consistency and standards | Add "Edit learning goal" as the `<h1>` and "Think First - …" as the title | AI-identified |
 | 17 | Keyboard users must tab through the nav on every page | #7 Flexibility and efficiency of use | Add a "Skip to main content" link | AI-identified |
 
-NOTE: Manual testing conducted for keyboard, 200% zoom, narrow window and WAVE scan. 
+### Manual Testing  
+| Check | Result | 
+| --- | --- |
+| Keyboard | all pages and tasks work without a mouse, and the focus outline is visible |
+| 200% zoom | no sideways scroll and navigation wraps |
+| Narrow window | Content and status messages after user input are visible without scroll |
+| WAVE | 0 errors |
+
 
 ### Assignment 3 Rubric
 
