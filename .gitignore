@@ -10,3 +10,6 @@ npm-debug.log*
 
 # SQLite temporary files
 *.db-journal
+
+# Old Lab 3 database (replaced by thinkfirstdb.db)
+grocerydb.db

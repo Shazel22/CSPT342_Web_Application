@@ -3,27 +3,15 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <!-- TODONE (A2 - Rename): Change the page title, e.g. "Think First - Edit Goal" -->
         <title>Edit Goal</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-        <!-- TODONE (A2 - Fix): This link only works after styles.css is moved into assets/css/ -->
-        <link rel="stylesheet" href="assets/css/styles.css">
+        <link rel="stylesheet" href="/css/styles.css">
     </head>
     <body>
         <!-- TODOpt (A2 - New, Optional): Paste the same <header>/<nav> you add to index.hbs here,
              so every page has the same navigation. -->
         <main class="container my-4">
 
-<!-- TODONE (A2 - Rename): UPDATE form. Update all of the following to match your renamed route and columns:
-     - comment and <h2> text ("Update Grocery Item:" -> e.g. "Edit Learning Goal:")
-     - action="/update_item" -> your renamed POST update route in app.js (e.g. /update_goal)
-     - for="", id="", name="" on each label/input -> your new column names
-     - item.item_name / item.item_count / item.description / item.itemID
-       -> <variable passed from the edit route>.<new column name>
-     - label text and placeholder examples ("ex. Cereal", "ex. 2", "ex. Deli Item")
-     - name="updaterecord" on the Save button must match req.body.<name> in the update route
-     - If you removed the number column, delete that whole form-group div
-     - Use the same field names/order as the create form in index.hbs so both stay consistent -->
 <!-- Form to update goal data -->
             <h2>Update Goal:</h2>
             <form action="/update_goal" method="POST">
