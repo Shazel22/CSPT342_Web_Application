@@ -158,6 +158,8 @@ Update the repository Readme file to include the URL from Heroku
 
 Heroku URL: https://think-first-luc-547a592e55ea.herokuapp.com/
 
+Heroku NOTE: Data added on the live site resets when Heroku restarts, because SQLite files aren't kept on Heroku.
+
 ### Deliverable 7 - Usability and accessibility (10 Points)
 
 Evaluate and improve the application's user experience using Jakob Nielsen's 10 usability heuristics. Review each user-facing page and key task flow, and document usability issues found and the changes made to address them.
@@ -177,7 +179,7 @@ Use semantic HTML and native elements first. Add ARIA roles, accessible names, s
 
 ### Heuristics Audit
 
-| # | Application Issue | Nielsen Heuristic | Planned Fix | Identified By |
+| # | Application Issue | Nielsen Heuristic | Fix Made | Identified By |
 |---|---|---|---|---|
 | 1 | No shared header or navigation between pages | #3 User control and freedom | Add shared header and navigation | Self-identified |
 | 2 | When a user tries to refresh the quiz page after submission, they get a server error with no link back to the application. | #9 Help users recognize, diagnose, and recover from errors | Give user explanation of the API load issue | Self-identified |
