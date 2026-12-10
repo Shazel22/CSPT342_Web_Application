@@ -113,19 +113,42 @@ async function renderGoals(res, { status = 200, errors = [], fieldErrors = {}, f
   });
 }
 
+// Quiz attempt dates are stored by SQLite in UTC ("2026-12-10 21:04:00").
+// Show the date only, e.g. "Dec 10, 2026".
+function formatQuizDate(takenAt) {
+  return new Date(takenAt.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', {
+    timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
+  });
+}
+
+// Friendly 404 page (also used by the error handler at the bottom of this file).
+function renderNotFound(res, message = "We couldn't find the page you were looking for. Check the address, or use the links below.") {
+  res.status(404).render('error', {
+    pageTitle: 'Think First - Page Not Found',
+    heading: 'Page not found',
+    message,
+    nav: {},
+  });
+}
+
 /* -------------------------- Routes -------------------------- */
 // Express 4 does not catch errors thrown inside async functions, so each
 // async route wraps its work in try/catch and passes errors to next().
 
-// Route to home - dashboard with links to the quiz and a summary of the user's goals
+// Route to home - dashboard with links to the quiz, the latest quiz result,
+// and a summary of the user's goals
 app.get('/', async (req, res, next) => {
   try {
     const goals = await dbOperations.getAllGoals(); // sorted by priority, so goals[0] is the top priority
+    const attempts = await dbOperations.getAllQuizAttempts(); // newest first
+    const stats = await dbOperations.getCategoryStats(); // best first
     const goalCount = goals.length;
     res.render('dashboard', {
       goalCount,
       goalCountText: goalCount === 1 ? '1 learning goal' : `${goalCount} learning goals`,
       topGoal: goalCount ? goals[0].goal_name : null,
+      lastAttempt: attempts[0] || null,
+      bestCategory: stats[0] || null,
       nav: { home: true },
     });
   } catch (err) {
@@ -285,31 +308,93 @@ app.get('/quiz', async (req, res, next) => {
   }
 });
 
-// Route that accepts the submitted quiz answers (POST) and shows the score
-// plus a question-by-question review (Nielsen #6).
+// Route that accepts the submitted quiz answers (POST), saves the attempt,
+// then redirects to its results page. Redirecting (Post/Redirect/Get) means
+// refreshing the results page can't save the same attempt twice.
 app.post('/quiz', async (req, res, next) => {
   try {
-    const results = [];
+    const answers = [];
     for (let i = 0; req.body['question_' + i] !== undefined; i++) {
-      const yourAnswer = req.body['answer_' + i];
-      const correct = req.body['correct_' + i];
-      results.push({
+      const yourAnswer = req.body['answer_' + i] || null;
+      const correct = String(req.body['correct_' + i] || '');
+      answers.push({
         number: i + 1,
-        question: req.body['question_' + i],
-        category: req.body['category_' + i],
-        yourAnswer: yourAnswer || 'No answer',
+        question: String(req.body['question_' + i]),
+        category: String(req.body['category_' + i] || 'Unknown'),
+        yourAnswer,
         correct,
-        isCorrect: yourAnswer === correct,
+        isCorrect: yourAnswer !== null && yourAnswer === correct,
       });
     }
 
     // Nothing was submitted (e.g. the page was opened directly) - start the quiz instead.
-    if (!results.length) {
+    if (!answers.length) {
       return res.redirect('/quiz');
     }
 
-    const score = results.filter((r) => r.isCorrect).length;
-    res.render('quiz-result', { score, total: results.length, results, nav: { quiz: true } });
+    const score = answers.filter((a) => a.isCorrect).length;
+    const attemptID = await dbOperations.createQuizAttempt(score, answers.length, answers);
+    res.redirect(`/quiz/results/${attemptID}`);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Route that shows one saved quiz attempt: the score plus a
+// question-by-question review (Nielsen #6).
+app.get('/quiz/results/:id', async (req, res, next) => {
+  try {
+    const attemptID = parseId(req.params.id);
+    const attempt = attemptID ? await dbOperations.getQuizAttempt(attemptID) : null;
+    if (!attempt) {
+      return renderNotFound(res, "We couldn't find that quiz attempt. See all of your scores on My Progress.");
+    }
+
+    const results = (await dbOperations.getQuizAnswers(attemptID)).map((a) => ({
+      number: a.question_number,
+      question: a.question,
+      category: a.category,
+      yourAnswer: a.your_answer || 'No answer',
+      correct: a.correct_answer,
+      isCorrect: a.is_correct === 1,
+    }));
+
+    res.render('quiz-result', {
+      score: attempt.score,
+      total: attempt.total,
+      takenOn: formatQuizDate(attempt.taken_at),
+      results,
+      nav: { quiz: true },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Route that shows every past quiz score and the categories ranked from
+// strongest to weakest.
+app.get('/progress', async (req, res, next) => {
+  try {
+    const attempts = (await dbOperations.getAllQuizAttempts()).map((a, i, list) => ({
+      ...a,
+      attemptNumber: list.length - i, // oldest attempt is #1
+      takenOn: formatQuizDate(a.taken_at),
+      takenOnISO: a.taken_at.slice(0, 10),
+      percent: Math.round((100 * a.score) / a.total),
+    }));
+    const stats = (await dbOperations.getCategoryStats()).map((s, i) => ({ ...s, rank: i + 1 }));
+
+    const strongest = stats[0] || null;
+    const weakest = stats.length > 1 ? stats[stats.length - 1] : null;
+
+    res.render('progress', {
+      attempts,
+      stats,
+      strongest,
+      // Only point out a weak area if it's actually lower than the strongest one.
+      needsWork: weakest && weakest.percent < strongest.percent ? weakest : null,
+      nav: { progress: true },
+    });
   } catch (err) {
     next(err);
   }
@@ -322,12 +407,7 @@ app.post('/quiz', async (req, res, next) => {
 
 // 404 - no route matched
 app.use((req, res) => {
-  res.status(404).render('error', {
-    pageTitle: 'Think First - Page Not Found',
-    heading: 'Page not found',
-    message: "We couldn't find the page you were looking for. Check the address, or use the links below.",
-    nav: {},
-  });
+  renderNotFound(res);
 });
 
 // 500 - something went wrong (must have 4 arguments for Express to treat it

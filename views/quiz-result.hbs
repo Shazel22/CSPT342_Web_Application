@@ -8,10 +8,14 @@
         <main id="main" class="container my-4" tabindex="-1">
             <h1>Your quiz results</h1>
             <p class="lead">You scored {{score}} out of {{total}}.</p>
+            <p class="text-muted">Taken {{takenOn}}. This result is saved to <a href="/progress">My Progress</a>.</p>
             <p>Use this as your baseline. Look at the categories you missed and set a learning goal to strengthen those areas.</p>
 
-            <a href="/goals" class="btn btn-primary mb-4">Set a learning goal</a>
-            <a href="/quiz" class="btn btn-secondary mb-4">Retake the quiz</a>
+            <div class="button-row mb-4">
+                <a href="/goals" class="btn btn-primary">Set a learning goal</a>
+                <a href="/progress" class="btn btn-secondary">See all my scores</a>
+                <a href="/quiz" class="btn btn-secondary">Retake the quiz</a>
+            </div>
 
             {{!-- Question-by-question review (Nielsen #6). Result is shown in text, not only by color. --}}
             <h2 class="h4">Question review</h2>

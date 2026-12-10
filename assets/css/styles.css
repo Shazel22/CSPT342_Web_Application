@@ -421,6 +421,13 @@ button:focus-visible,
   background-color: #f7f0e8;
 }
 
+/* A row of buttons that wraps on narrow screens (e.g. quiz results page). */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* Place the Edit and Delete buttons side by side */
 .actions {
   display: flex;

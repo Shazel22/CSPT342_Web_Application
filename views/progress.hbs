@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {{> head title="Think First - My Progress"}}
+    </head>
+    <body>
+        {{> header}}
+        <main id="main" class="container my-4" tabindex="-1">
+            <h1>My Progress</h1>
+
+            {{#if attempts.length}}
+            <p>Every Preliminary Quiz you take is saved here, so you can see your scores over time and which categories you do best in.</p>
+
+            <section class="info-panel" aria-labelledby="summary-heading">
+                <h2 id="summary-heading" class="h5">Summary</h2>
+                <ul>
+                    <li>Quizzes taken: <strong>{{attempts.length}}</strong></li>
+                    <li>Strongest category: <strong>{{strongest.category}}</strong> ({{strongest.correct}} of {{strongest.answered}} correct, {{strongest.percent}}%)</li>
+                    {{#if needsWork}}
+                    <li>Needs the most work: <strong>{{needsWork.category}}</strong> ({{needsWork.correct}} of {{needsWork.answered}} correct, {{needsWork.percent}}%).
+                        <a href="/goals">Set a learning goal</a> for it.</li>
+                    {{/if}}
+                </ul>
+            </section>
+
+            <section class="mb-4" aria-labelledby="scores-heading">
+                <h2 id="scores-heading" class="h4">Quiz scores</h2>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <caption class="sr-only">All quiz attempts, newest first</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Attempt</th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Score</th>
+                                <th scope="col">Answers</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {{#each attempts}}
+                            <tr>
+                                <th scope="row">#{{attemptNumber}}</th>
+                                <td><time datetime="{{takenOnISO}}">{{takenOn}}</time></td>
+                                <td>{{score}} of {{total}} ({{percent}}%)</td>
+                                <td><a href="/quiz/results/{{attemptID}}">Review<span class="sr-only"> attempt {{attemptNumber}}</span></a></td>
+                            </tr>
+                        {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section aria-labelledby="categories-heading">
+                <h2 id="categories-heading" class="h4">Categories, strongest first</h2>
+                <p class="text-muted">Ranked by percent correct, then by how many questions you've answered in that category.</p>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <caption class="sr-only">Quiz categories ranked from strongest to weakest</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Rank</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Correct</th>
+                                <th scope="col">Percent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {{#each stats}}
+                            <tr>
+                                <td>{{rank}}</td>
+                                <th scope="row">{{category}}</th>
+                                <td>{{correct}} of {{answered}}</td>
+                                <td>{{percent}}%</td>
+                            </tr>
+                        {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            {{else}}
+            <p>You haven't taken the Preliminary Quiz yet. Once you do, your scores and your strongest categories will show up here.</p>
+            <a href="/quiz" class="btn btn-primary">Take the Preliminary Quiz</a>
+            {{/if}}
+        </main>
+    </body>
+</html>

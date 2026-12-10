@@ -36,7 +36,27 @@ db.serialize(() => {
     goalID     INTEGER PRIMARY KEY AUTOINCREMENT,
     goal_name  TEXT    NOT NULL,
     goal_priority INTEGER,
-    goal_description TEXT  
+    goal_description TEXT
+  )`);
+
+  // One row per quiz taken.
+  db.run(`CREATE TABLE IF NOT EXISTS quiz_attempts (
+    attemptID INTEGER PRIMARY KEY AUTOINCREMENT,
+    taken_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    score     INTEGER NOT NULL,
+    total     INTEGER NOT NULL
+  )`);
+
+  // One row per question in an attempt.
+  db.run(`CREATE TABLE IF NOT EXISTS quiz_answers (
+    answerID        INTEGER PRIMARY KEY AUTOINCREMENT,
+    attemptID       INTEGER NOT NULL REFERENCES quiz_attempts(attemptID),
+    question_number INTEGER NOT NULL,
+    question        TEXT    NOT NULL,
+    category        TEXT    NOT NULL,
+    your_answer     TEXT,
+    correct_answer  TEXT    NOT NULL,
+    is_correct      INTEGER NOT NULL
   )`);
 });
 
@@ -86,15 +106,57 @@ const deleteGoal = (goalID) =>
 const updateGoal = (goalID, goal_name, goal_priority, goal_description) =>
   run('UPDATE learning_goals SET goal_name = ?, goal_priority = ?, goal_description = ? WHERE goalID = ?', [goal_name, goal_priority, goal_description, goalID]);
 
-// TODO (A2 - New, Optional): Queries for any extra tables you added above go
-// here, using the same format:
-//   // [CRUD LETTER] what the query does
-//   const functionName = (params) =>
-//     run / get / all ('SQL with ? placeholders', [params in placeholder order]);
-// Then add each new function name to module.exports at the bottom.
+// [CREATE] Save a quiz attempt and its answers. Runs in a transaction so an
+// attempt is never saved without its answers. Resolves with the new attemptID.
+const createQuizAttempt = async (score, total, answers) => {
+  await run('BEGIN TRANSACTION');
+  try {
+    const { lastID: attemptID } = await run(
+      'INSERT INTO quiz_attempts (score, total) VALUES (?, ?)', [score, total]);
+    for (const a of answers) {
+      await run(
+        `INSERT INTO quiz_answers
+           (attemptID, question_number, question, category, your_answer, correct_answer, is_correct)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [attemptID, a.number, a.question, a.category, a.yourAnswer, a.correct, a.isCorrect ? 1 : 0]);
+    }
+    await run('COMMIT');
+    return attemptID;
+  } catch (err) {
+    await run('ROLLBACK');
+    throw err;
+  }
+};
+
+// [RETRIEVE] Get one quiz attempt by its ID
+const getQuizAttempt = (attemptID) =>
+  get('SELECT attemptID, taken_at, score, total FROM quiz_attempts WHERE attemptID = ?', [attemptID]);
+
+// [RETRIEVE] Get the answers for one quiz attempt, in question order
+const getQuizAnswers = (attemptID) =>
+  all(`SELECT question_number, question, category, your_answer, correct_answer, is_correct
+       FROM quiz_answers WHERE attemptID = ? ORDER BY question_number`, [attemptID]);
+
+// [RETRIEVE] Get all quiz attempts, newest first
+const getAllQuizAttempts = () =>
+  all('SELECT attemptID, taken_at, score, total FROM quiz_attempts ORDER BY taken_at DESC, attemptID DESC');
+
+// [RETRIEVE] Results per category, best first: highest % correct, then most questions answered
+const getCategoryStats = () =>
+  all(`SELECT category,
+              SUM(is_correct) AS correct,
+              COUNT(*)        AS answered,
+              ROUND(100.0 * SUM(is_correct) / COUNT(*)) AS percent
+       FROM quiz_answers
+       GROUP BY category
+       ORDER BY 1.0 * SUM(is_correct) / COUNT(*) DESC, COUNT(*) DESC, category`);
 
 // Close the connection cleanly when the server shuts down.
 const close = () =>
   new Promise((resolve, reject) => db.close((err) => (err ? reject(err) : resolve())));
 
-module.exports = { getAllGoals, getGoalById, createGoal, deleteGoal, updateGoal, close };
+module.exports = {
+  getAllGoals, getGoalById, createGoal, deleteGoal, updateGoal,
+  createQuizAttempt, getQuizAttempt, getQuizAnswers, getAllQuizAttempts, getCategoryStats,
+  close,
+};
