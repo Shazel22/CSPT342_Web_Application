@@ -52,7 +52,7 @@
                                     <a href="/edit_goal/{{goalID}}" class="btn btn-secondary btn-sm">Edit<span class="sr-only"> {{goal_name}}</span></a>
                                     {{!-- site.js asks for confirmation before this form submits (Nielsen #5). --}}
                                     <form action="/delete_goal" method="POST" class="delete-goal-form" data-goal-name="{{goal_name}}">
-                                        <button name="deleterecord" type="submit" class="btn btn-danger btn-sm"
+                                        <button name="deleterecord" type="submit" class="btn btn-outline-danger btn-sm"
                                                 value="{{goalID}}">Delete<span class="sr-only"> {{goal_name}}</span></button>
                                     </form>
                                 </td>

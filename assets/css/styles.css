@@ -1,19 +1,119 @@
 /* Think First custom styles.
  * Loaded after Bootstrap, so these rules override Bootstrap's defaults.
- * Contrast ratios in the comments were checked against WCAG 2.2 AA. */
+ * Look: warm and encouraging - cream background, terracotta accent, soft rounded shapes.
+ * Contrast ratios in the comments were checked against WCAG 2.2 AA
+ * (4.5:1 for text, 3:1 for borders, focus indicators and other non-text UI).
+ *
+ * Palette
+ *   Page background  #FBF7F2  warm cream
+ *   Cards / inputs   #FFFFFF
+ *   Body text        #2B2622  (14.0:1 on cream, 15.0:1 on white)
+ *   Muted text       #5A4D44  (7.2:1 or better on every background used)
+ *   Accent           #A63F17  terracotta (primary buttons)
+ *   Accent hover     #82300F  (also the link color: 8.3:1 on cream)
+ *   Link hover       #66250B
+ *   Header           #3B2A21  deep warm brown
+ *   Borders          #8A7A6E  (3.9:1 on cream, 4.1:1 on white)
+ */
 
+/* ---------- Base ---------- */
 body {
-  background-color: #ffffff;
-  color: #212529;
+  background-color: #fbf7f2;
+  color: #2b2622;
+  /* Rounded system font on Apple devices; standard system sans elsewhere. No downloads. */
+  font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 main.container {
-  max-width: 800px;
+  max-width: 800px; /* keeps lines a readable length */
+  padding-bottom: 3rem;
 }
 
 /* <main> receives focus from the skip link; it doesn't need its own outline. */
 main:focus {
   outline: none;
+}
+
+/* ---------- Type scale (rem, so text grows with browser zoom) ---------- */
+h1, .h1,
+h2, .h2,
+h3, .h3,
+h4, .h4,
+h5, .h5,
+h6, .h6 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1, .h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+h2, .h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+h3, .h3,
+h4, .h4 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+h5, .h5 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+h6, .h6 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lead {
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+/* Small text (form hints, quiz categories) at 15px - thin strokes looked pale at 14px. */
+small,
+.small {
+  font-size: 0.9375rem;
+}
+
+/* Muted text (hints, categories, "None"). Bootstrap marks .text-muted !important, so this needs it too.
+ * #5A4D44: 7.6:1 on cream, 8.1:1 on white, 7.2:1 on table stripes - still lighter than body text. */
+.text-muted {
+  color: #5a4d44 !important;
+}
+
+/* ---------- Links ---------- */
+/* Darker terracotta for legibility: #82300F is 8.3:1 on cream, 8.8:1 on white, 7.8:1 on table stripes.
+ * Hover #66250B: 10.7:1 on cream, 11.5:1 on white. */
+a {
+  color: #82300f;
+}
+
+a:hover {
+  color: #66250b;
+}
+
+/* Links inside text are semi-bold (thin strokes looked pale) and underlined, so they
+ * aren't marked by color alone (WCAG 1.4.1 - link vs body text is only 1.7:1). */
+main a:not(.btn) {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+main a:not(.btn):hover {
+  text-decoration-thickness: 2px;
 }
 
 /* ---------- Skip link (WCAG 2.4.1 Bypass Blocks) ---------- */
@@ -24,8 +124,9 @@ main:focus {
   z-index: 1000;
   padding: 0.5rem 1rem;
   background-color: #ffffff;
-  color: #000000;
+  color: #2b2622;
   font-weight: 700;
+  border-radius: 0.5rem;
 }
 
 .skip-link:focus {
@@ -35,7 +136,8 @@ main:focus {
 
 /* ---------- Shared header and navigation ---------- */
 .site-header {
-  background-color: #212529; /* white text on this: 15.4:1 */
+  background-color: #3b2a21; /* cream text on this: 12.8:1 */
+  border-bottom: 0.25rem solid #a63f17; /* decorative accent stripe */
 }
 
 .site-header .container {
@@ -45,15 +147,16 @@ main:focus {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
 }
 
 .site-brand,
 .site-brand:hover {
-  color: #ffffff;
-  font-size: 1.25rem;
+  color: #fbf7f2;
+  font-size: 1.375rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
@@ -69,11 +172,14 @@ main:focus {
 .site-nav a {
   display: inline-block;
   padding: 0.25rem 0; /* keeps each link at least 24px tall (WCAG 2.5.8 Target Size) */
-  color: #ffffff;
+  color: #fbf7f2;
+  text-decoration: none;
 }
 
 .site-nav a:hover {
-  color: #ffffff;
+  color: #fbf7f2;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 /* Current page: shown with underline + bold, not color alone. */
@@ -84,38 +190,122 @@ main:focus {
   text-underline-offset: 0.3em;
 }
 
-/* ---------- Color contrast fixes (WCAG 1.4.3 and 1.4.11) ---------- */
-
-/* Bootstrap's link blue (#007bff) is only 3.98:1 on white. #0056b3 is 7.0:1. */
-a {
-  color: #0056b3;
+/* ---------- Buttons ---------- */
+.btn {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  padding: 0.5rem 1.125rem;
+  border-width: 1px;
 }
 
-a:hover {
-  color: #003d80;
+.btn-sm {
+  border-radius: 0.5rem;
+  padding: 0.3125rem 0.75rem; /* still well over 24px tall */
+  font-size: 0.875rem;
 }
 
-/* Bootstrap's primary button (white on #007bff) is 3.98:1. White on #0056b3 is 7.0:1. */
-.btn-primary {
-  background-color: #0056b3;
-  border-color: #0056b3;
+/* Bootstrap's focus glow is replaced by the solid outline below. */
+.btn:focus,
+.btn.focus {
+  box-shadow: none;
+}
+
+/* Primary: white on #A63F17 = 6.3:1; hover white on #82300F = 8.8:1 */
+.btn-primary,
+.btn-primary:disabled,
+.btn-primary.disabled {
+  background-color: #a63f17;
+  border-color: #a63f17;
+  color: #ffffff;
 }
 
 .btn-primary:hover,
 .btn-primary:focus,
 .btn-primary:not(:disabled):not(.disabled):active {
-  background-color: #003d80;
-  border-color: #003d80;
+  background-color: #82300f;
+  border-color: #82300f;
+  color: #ffffff;
+  box-shadow: none;
 }
 
-/* Bootstrap's input borders (#ced4da) are 1.49:1 on white. #767676 is 4.54:1. */
+/* Secondary: outlined neutral. Text 15.0:1; border #8A7A6E is 4.1:1 on white, 3.9:1 on cream. */
+.btn-secondary {
+  background-color: #ffffff;
+  border-color: #8a7a6e;
+  color: #2b2622;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus,
+.btn-secondary:not(:disabled):not(.disabled):active {
+  background-color: #f3e9df; /* text 12.5:1 */
+  border-color: #6b5d53;
+  color: #2b2622;
+  box-shadow: none;
+}
+
+/* Delete: outlined so it isn't confused with the terracotta primary button.
+ * Text and border #A3261F on white = 7.4:1; hover white on #A3261F = 7.4:1 */
+.btn-outline-danger {
+  background-color: #ffffff;
+  border-color: #a3261f;
+  color: #a3261f;
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:focus,
+.btn-outline-danger:not(:disabled):not(.disabled):active {
+  background-color: #a3261f;
+  border-color: #a3261f;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* ---------- Form controls ---------- */
+/* Border #8A7A6E on white = 4.1:1 (WCAG 1.4.11 needs 3:1). */
 .form-control,
 .custom-select {
-  border-color: #767676;
+  border-color: #8a7a6e;
+  border-radius: 0.5rem;
+  color: #2b2622;
+  background-color: #ffffff;
+}
+
+.form-control:focus,
+.custom-select:focus {
+  border-color: #a63f17;
+  box-shadow: none; /* the solid outline below shows focus instead */
+  color: #2b2622;
+}
+
+label {
+  font-weight: 600;
+}
+
+.form-text {
+  font-size: 0.9375rem;
+}
+
+/* Errors: red border (7.4:1) + message text (7.4:1). The message text carries the meaning. */
+.form-control.is-invalid,
+.custom-select.is-invalid {
+  border-color: #a3261f;
+}
+
+.form-control.is-invalid:focus,
+.custom-select.is-invalid:focus {
+  border-color: #a3261f;
+  box-shadow: none;
+}
+
+.invalid-feedback {
+  color: #a3261f;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 /* ---------- Visible keyboard focus (WCAG 2.4.7 Focus Visible) ---------- */
-/* Bootstrap's focus glow is very faint, so add a solid outline. */
+/* Solid 3px outline: #2B2622 is 14.0:1 on cream and 15.0:1 on white. */
 a:focus-visible,
 .btn:focus-visible,
 button:focus-visible,
@@ -123,56 +313,114 @@ button:focus-visible,
 .custom-select:focus-visible,
 .form-check-input:focus-visible,
 [tabindex="-1"]:focus-visible {
-  outline: 3px solid #1a1a1a;
+  outline: 3px solid #2b2622;
   outline-offset: 2px;
 }
 
-/* Inside the dark header, use a white outline so it stays visible. */
+/* Inside the dark header, use a cream outline (12.8:1) so it stays visible. */
 .site-header a:focus-visible {
-  outline-color: #ffffff;
+  outline-color: #fbf7f2;
 }
 
-/* ---------- Quiz ---------- */
-/* Slightly larger radio buttons with more space between answers (WCAG 2.5.8). */
-.form-check {
-  padding-left: 1.75rem;
-  margin-bottom: 0.35rem;
+/* ---------- Cards ---------- */
+.card {
+  border: 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(43, 38, 34, 0.06), 0 4px 12px rgba(43, 38, 34, 0.08);
 }
 
-.form-check-input {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.2rem;
-  margin-left: -1.75rem;
+.card-body {
+  padding: 1.5rem;
 }
 
-/* Results review: the colored bar is extra; "Correct"/"Incorrect" text carries the meaning. */
-.quiz-review {
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #dee2e6;
-  border-left-width: 6px;
+/* Decorative top bar on the dashboard cards. */
+.card-accent {
+  border-top: 0.375rem solid #e7b79d;
 }
 
-.quiz-review-correct {
-  border-left-color: #1e7e34;
+/* "Before you start" notes on the quiz page. The left bar is decorative. */
+.info-panel {
+  background-color: #ffffff;
+  border-left: 0.375rem solid #a63f17;
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem 0.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 2px rgba(43, 38, 34, 0.06);
 }
 
-.quiz-review-incorrect {
-  border-left-color: #b21f2d;
+/* ---------- Alerts (text carries the meaning; colors are extra) ---------- */
+.alert {
+  border-radius: 0.5rem;
+  border-left-width: 0.375rem;
 }
 
-.text-success-strong {
-  color: #1e7e34; /* 5.1:1 on white */
-  font-weight: 700;
+/* #1E4D2B on #E7F3E9 = 8.6:1 */
+.alert-success {
+  background-color: #e7f3e9;
+  border-color: #2e6b3f;
+  color: #1e4d2b;
 }
 
-.text-danger-strong {
-  color: #b21f2d; /* 6.7:1 on white */
-  font-weight: 700;
+/* #7A1C16 on #FBEAE7 = 9.0:1 (also used for the links to each field) */
+.alert-danger {
+  background-color: #fbeae7;
+  border-color: #a3261f;
+  color: #7a1c16;
+}
+
+.alert-danger a,
+.alert-danger a:hover {
+  color: #7a1c16;
+  font-weight: 600;
+}
+
+/* #5E4200 on #FFF4DA = 8.5:1 */
+.alert-warning {
+  background-color: #fff4da;
+  border-color: #b58100;
+  color: #5e4200;
 }
 
 /* ---------- Learning goals table ---------- */
+/* The table sits in a soft white panel; light row dividers replace the full grid. */
+.table-responsive {
+  background-color: #ffffff;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(43, 38, 34, 0.06), 0 4px 12px rgba(43, 38, 34, 0.08);
+  margin-bottom: 1.5rem;
+}
+
+.table {
+  margin-bottom: 0;
+  color: #2b2622;
+}
+
+.table-bordered,
+.table-bordered th,
+.table-bordered td {
+  border: 0;
+}
+
+.table th,
+.table td {
+  padding: 0.875rem 1rem;
+  vertical-align: middle;
+  border-top: 1px solid #e8ddd3;
+}
+
+/* Header row: #2B2622 on #F3E9DF = 12.5:1 */
+.table thead th {
+  background-color: #f3e9df;
+  border-top: 0;
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+/* Stripes: muted text on #F7F0E8 = 5.6:1, body text 13.4:1 */
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: #f7f0e8;
+}
+
 /* Place the Edit and Delete buttons side by side */
 .actions {
   display: flex;
@@ -182,4 +430,77 @@ button:focus-visible,
 
 .actions form {
   margin: 0;
+}
+
+/* ---------- Quiz ---------- */
+/* Each question is separated by a light divider. */
+form[data-quiz-form] fieldset {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #e8ddd3;
+}
+
+/* Slightly larger radio buttons with more space between answers (WCAG 2.5.8). */
+.form-check {
+  padding-left: 1.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.form-check-input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.25rem;
+  margin-left: -1.75rem;
+  accent-color: #a63f17; /* checked radio fill: 6.3:1 on white */
+}
+
+.form-check-label {
+  font-weight: 400;
+}
+
+/* Results review: the colored bar is extra; "Correct"/"Incorrect" text carries the meaning. */
+.quiz-review {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: #ffffff;
+  border: 1px solid #e8ddd3;
+  border-left-width: 0.375rem;
+  border-radius: 0.5rem;
+}
+
+.quiz-review-correct {
+  border-left-color: #2e6b3f;
+}
+
+.quiz-review-incorrect {
+  border-left-color: #a3261f;
+}
+
+.text-success-strong {
+  color: #2e6b3f; /* 6.4:1 on white */
+  font-weight: 700;
+}
+
+.text-danger-strong {
+  color: #a3261f; /* 7.4:1 on white */
+  font-weight: 700;
+}
+
+/* ---------- Motion ---------- */
+/* Subtle color fade on hover only. */
+.btn,
+a,
+.form-control,
+.custom-select {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Turn off all transitions and animations for people who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }
